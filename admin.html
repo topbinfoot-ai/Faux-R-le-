@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FAUX RÔLE — Tableau de Bord Admin</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: #0f172a;
+      --card: #162033;
+      --border: #27354f;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --danger: #f87171;
+    }
+    body.light {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --card: #f8fafc;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-2: #4f46e5;
+      --success: #059669;
+      --warning: #d97706;
+      --danger: #dc2626;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    body.light header { background: rgba(255, 255, 255, 0.94); }
+    .container { max-width: 1120px; margin: 0 auto; padding: 20px 16px 50px; }
+    .nav-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn.active, .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      border: none;
+    }
+    .btn-ok { background: var(--success); color: #052e16; border: none; }
+    .btn-warn { background: var(--warning); color: #1c1917; border: none; }
+    .btn-danger { background: var(--danger); color: #fff; border: none; }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .kpi .val { font-size: 1.6rem; font-weight: 900; color: var(--accent); margin-top: 4px; }
+    label { display: block; font-size: 0.82rem; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    .table-wrap { overflow-x: auto; }
+    .pill {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      background: var(--card);
+      border: 1px solid var(--border);
+    }
+    .muted { color: var(--muted); font-size: 0.86rem; }
+    .error-box {
+      display: none;
+      background: rgba(248, 113, 113, 0.14);
+      border: 1px solid var(--danger);
+      color: var(--danger);
+      padding: 12px 14px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      font-size: 0.86rem;
+      white-space: pre-wrap;
+    }
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: var(--surface);
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-weight: 700;
+      display: none;
+      z-index: 200;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div style="font-weight:900;font-size:1.05rem;">🛡️ FAUX RÔLE — Admin</div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <span class="muted" id="adminSessionLabel">Non connecté</span>
+      <a href="./index.html" class="btn btn-sm">Site</a>
+      <a href="./app.html" class="btn btn-sm">App</a>
+      <button type="button" class="btn btn-sm" onclick="toggleTheme()">☀️/🌙</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="nav-tabs">
+      <button type="button" class="btn active" id="nav-overview" onclick="showSection('overview')">Vue d'ensemble</button>
+      <button type="button" class="btn" id="nav-words" onclick="showSection('words')">Mots (word_pairs)</button>
+      <button type="button" class="btn" id="nav-settings" onclick="showSection('settings')">Règles (game_settings)</button>
+      <button type="button" class="btn" id="nav-profiles" onclick="showSection('profiles')">Joueurs (profiles)</button>
+      <button type="button" class="btn" id="nav-config" onclick="showSection('config')">Connexion & Config</button>
+    </div>
+
+    <div id="errorBox" class="error-box"></div>
+
+    <!-- VUE D'ENSEMBLE -->
+    <div id="sec-overview">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <h3 style="margin:0;">Indicateurs en direct</h3>
+          <button type="button" class="btn btn-sm btn-primary" onclick="refreshAll()">Actualiser</button>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi"><div class="muted">Total paires</div><div class="val" id="kpiTotal">—</div></div>
+          <div class="kpi"><div class="muted">Approuvées</div><div class="val" id="kpiApproved">—</div></div>
+          <div class="kpi"><div class="muted">En attente</div><div class="val" id="kpiPending">—</div></div>
+          <div class="kpi"><div class="muted">Profils</div><div class="val" id="kpiProfiles">—</div></div>
+          <div class="kpi"><div class="muted">Chrono défaut</div><div class="val" id="kpiTimer">—</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Diagnostic HTTP des 3 tables</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Table</th><th>Statut HTTP</th><th>Lignes reçues</th></tr></thead>
+            <tbody id="diagRows">
+              <tr><td>word_pairs</td><td id="dWords">—</td><td id="cWords">—</td></tr>
+              <tr><td>game_settings</td><td id="dSettings">—</td><td id="cSettings">—</td></tr>
+              <tr><td>profiles</td><td id="dProfiles">—</td><td id="cProfiles">—</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- MOTS -->
+    <div id="sec-words" style="display:none;">
+      <div class="card">
+        <h3>Ajouter une paire de mots</h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;">
+          <div><label>Mot Initié</label><input id="newInitie" type="text" placeholder="Soleil" /></div>
+          <div><label>Mot Infiltré</label><input id="newInfiltre" type="text" placeholder="Lune" /></div>
+          <div>
+            <label>Catégorie</label>
+            <select id="newCategory">
+              <option value="Quotidien">Quotidien</option>
+              <option value="Gastronomie">Gastronomie</option>
+              <option value="Voyage">Voyage</option>
+              <option value="Pop Culture">Pop Culture</option>
+              <option value="Nature">Nature</option>
+            </select>
+          </div>
+          <div>
+            <label>Statut initial</label>
+            <select id="newStatus">
+              <option value="approved">approved</option>
+              <option value="pending">pending</option>
+            </select>
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary" onclick="addWordPair()">Ajouter la paire</button>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <h3 style="margin:0;">Liste des paires</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <select id="filterStatus" style="width:auto;margin:0;" onchange="renderWordsTable()">
+              <option value="ALL">Tous statuts</option>
+              <option value="approved">approved</option>
+              <option value="pending">pending</option>
+              <option value="rejected">rejected</option>
+            </select>
+            <input id="searchWords" type="text" placeholder="Rechercher..." style="width:200px;margin:0;" oninput="renderWordsTable()" />
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Initié</th><th>Infiltré</th><th>Catégorie</th><th>Statut</th><th>Actions</th></tr></thead>
+            <tbody id="wordsTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- GAME SETTINGS -->
+    <div id="sec-settings" style="display:none;">
+      <div class="card">
+        <h3>Paramètres globaux (id = 'default')</h3>
+        <label for="cfgTimer">Durée du chrono par défaut (secondes)</label>
+        <input id="cfgTimer" type="number" min="5" max="120" value="15" />
+        <label for="cfgAnnouncement">Message d'annonce sur le site joueurs</label>
+        <input id="cfgAnnouncement" type="text" placeholder="Ex. : Nouveau pack disponible !" />
+        <div style="display:flex;gap:18px;flex-wrap:wrap;margin-bottom:14px;">
+          <label style="display:flex;align-items:center;gap:8px;color:var(--text);"><input id="cfgEvents" type="checkbox" style="width:auto;margin:0;" /> Événements activés</label>
+          <label style="display:flex;align-items:center;gap:8px;color:var(--text);"><input id="cfgParanoia" type="checkbox" style="width:auto;margin:0;" /> Mode paranoïa par défaut</label>
+        </div>
+        <button type="button" class="btn btn-primary" onclick="saveGameSettings()">Enregistrer les paramètres</button>
+      </div>
+    </div>
+
+    <!-- PROFILES -->
+    <div id="sec-profiles" style="display:none;">
+      <div class="card">
+        <h3>Profils utilisateurs</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Email</th><th>ID</th><th>Rôle</th><th>VIP</th><th>Actions</th></tr></thead>
+            <tbody id="profilesTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONNEXION & CONFIG -->
+    <div id="sec-config" style="display:none;">
+      <div class="card">
+        <h3>1. Configuration Supabase</h3>
+        <label for="sbUrl">URL du projet</label>
+        <input id="sbUrl" type="url" value="https://wfqczghfoljahhurvtti.supabase.co" />
+        <label for="sbKey">Clé publique (anon / publishable)</label>
+        <input id="sbKey" type="text" placeholder="sb_publishable_... ou eyJ..." />
+        <button type="button" class="btn btn-primary" onclick="saveAdminConfig()">Enregistrer la configuration</button>
+      </div>
+
+      <div class="card">
+        <h3>2. Connexion Admin</h3>
+        <label for="admEmail">Email administrateur</label>
+        <input id="admEmail" type="email" value="tagopatrick7@gmail.com" />
+        <label for="admPass">Mot de passe</label>
+        <input id="admPass" type="password" placeholder="••••••••" />
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" onclick="adminLogin()">Se connecter</button>
+          <button type="button" class="btn" onclick="adminLogout()">Se déconnecter</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const DEFAULT_URL = "https://wfqczghfoljahhurvtti.supabase.co";
+    const K_THEME = "faux_role_theme";
+    const K_URL = "faux_role_sb_url";
+    const K_KEY = "faux_role_sb_key";
+    const K_SESS = "faux_role_sb_session";
+
+    let stateWords = [];
+    let stateProfiles = [];
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(window._t);
+      window._t = setTimeout(() => { el.style.display = "none"; }, 2600);
+    }
+
+    function setError(text) {
+      const box = document.getElementById("errorBox");
+      if (!text) { box.style.display = "none"; box.textContent = ""; return; }
+      box.style.display = "block";
+      box.textContent = text;
+    }
+
+    function toggleTheme() {
+      const light = document.body.classList.toggle("light");
+      localStorage.setItem(K_THEME, light ? "light" : "dark");
+    }
+
+    function showSection(name) {
+      ["overview", "words", "settings", "profiles", "config"].forEach(sec => {
+        document.getElementById(`sec-${sec}`).style.display = sec === name ? "block" : "none";
+        document.getElementById(`nav-${sec}`).classList.toggle("active", sec === name);
+      });
+    }
+
+    function getUrl() {
+      return (document.getElementById("sbUrl").value || localStorage.getItem(K_URL) || DEFAULT_URL)
+        .trim().replace(/\/+$/, "").replace(/\/rest\/v1$/i, "");
+    }
+    function getKey() {
+      return (document.getElementById("sbKey").value || localStorage.getItem(K_KEY) || "").trim();
+    }
+    function getSession() {
+      try { return JSON.parse(localStorage.getItem(K_SESS) || "null"); }
+      catch { return null; }
+    }
+    function getToken() {
+      const s = getSession();
+      return (s && s.access_token) ? s.access_token : getKey();
+    }
+
+    function saveAdminConfig() {
+      const u = getUrl();
+      const k = getKey();
+      if (k.startsWith("sb_secret_")) {
+        setError("Clé secrète (sb_secret_) interdite côté navigateur.");
+        return;
+      }
+      localStorage.setItem(K_URL, u);
+      localStorage.setItem(K_KEY, k);
+      setError("");
+      toast("Configuration enregistrée");
+      refreshAll();
+    }
+
+    async function adminLogin() {
+      const email = document.getElementById("admEmail").value.trim();
+      const password = document.getElementById("admPass").value;
+      const key = getKey();
+      if (!key) { setError("Enregistrez d'abord la clé publique."); return; }
+      try {
+        const res = await fetch(`${getUrl()}/auth/v1/token?grant_type=password`, {
+          method: "POST",
+          headers: { apikey: key, "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          setError(`Erreur connexion (${res.status}) : ${JSON.stringify(data)}`);
+          return;
+        }
+        localStorage.setItem(K_SESS, JSON.stringify(data));
+        setError("");
+        renderSession();
+        toast("Session admin active");
+        refreshAll();
+      } catch (e) {
+        setError("Erreur réseau : " + e.message);
+      }
+    }
+
+    function adminLogout() {
+      localStorage.removeItem(K_SESS);
+      renderSession();
+      toast("Déconnecté");
+    }
+
+    function renderSession() {
+      const s = getSession();
+      document.getElementById("adminSessionLabel").textContent =
+        s?.user?.email ? `Admin : ${s.user.email}` : "Non connecté";
+    }
+
+    function normKey(a, b) {
+      const clean = (x) => x.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+      return [clean(a), clean(b)].sort().join("--");
+    }
+
+    async function refreshAll() {
+      const key = getKey();
+      if (!key) { setError("Ajoutez votre clé publique dans Connexion & Config."); return; }
+      const url = getUrl();
+      const headers = { apikey: key, Authorization: `Bearer ${getToken()}` };
+      setError("");
+
+      // 1. word_pairs
+      const wRes = await fetch(`${url}/rest/v1/word_pairs?select=*&order=created_at.desc`, { headers });
+      const wTxt = await wRes.text();
+      document.getElementById("dWords").textContent = `HTTP ${wRes.status}`;
+      if (wRes.ok) {
+        stateWords = JSON.parse(wTxt);
+        document.getElementById("cWords").textContent = String(stateWords.length);
+        renderWordsTable();
+      } else {
+        document.getElementById("cWords").textContent = "Erreur";
+        setError(`word_pairs HTTP ${wRes.status}: ${wTxt}`);
+      }
+
+      // 2. game_settings
+      const sRes = await fetch(`${url}/rest/v1/game_settings?select=*&limit=1`, { headers });
+      const sTxt = await sRes.text();
+      document.getElementById("dSettings").textContent = `HTTP ${sRes.status}`;
+      if (sRes.ok) {
+        const sRows = JSON.parse(sTxt);
+        document.getElementById("cSettings").textContent = String(sRows.length);
+        if (sRows[0]) {
+          document.getElementById("cfgTimer").value = sRows[0].default_timer_seconds ?? 15;
+          document.getElementById("cfgAnnouncement").value = sRows[0].announcement || "";
+          document.getElementById("cfgEvents").checked = Boolean(sRows[0].events_enabled);
+          document.getElementById("cfgParanoia").checked = Boolean(sRows[0].paranoia_default);
+          document.getElementById("kpiTimer").textContent = `${sRows[0].default_timer_seconds ?? 15}s`;
+        }
+      } else {
+        document.getElementById("cSettings").textContent = "Erreur";
+      }
+
+      // 3. profiles
+      const pRes = await fetch(`${url}/rest/v1/profiles?select=*`, { headers });
+      const pTxt = await pRes.text();
+      document.getElementById("dProfiles").textContent = `HTTP ${pRes.status}`;
+      if (pRes.ok) {
+        stateProfiles = JSON.parse(pTxt);
+        document.getElementById("cProfiles").textContent = String(stateProfiles.length);
+        document.getElementById("kpiProfiles").textContent = String(stateProfiles.length);
+        renderProfilesTable();
+      } else {
+        document.getElementById("cProfiles").textContent = "—";
+        document.getElementById("kpiProfiles").textContent = "—";
+      }
+
+      document.getElementById("kpiTotal").textContent = String(stateWords.length);
+      document.getElementById("kpiApproved").textContent = String(stateWords.filter(w => w.status === "approved").length);
+      document.getElementById("kpiPending").textContent = String(stateWords.filter(w => w.status === "pending").length);
+    }
+
+    function renderWordsTable() {
+      const fStatus = document.getElementById("filterStatus").value;
+      const q = document.getElementById("searchWords").value.trim().toLowerCase();
+      const rows = stateWords.filter(w => {
+        if (fStatus !== "ALL" && w.status !== fStatus) return false;
+        if (!q) return true;
+        return (w.initie_word || "").toLowerCase().includes(q) ||
+               (w.infiltre_word || "").toLowerCase().includes(q) ||
+               (w.category || "").toLowerCase().includes(q);
+      });
+
+      document.getElementById("wordsTbody").innerHTML = rows.map(w => `
+        <tr>
+          <td><strong>${escapeHtml(w.initie_word || "")}</strong></td>
+          <td><strong>${escapeHtml(w.infiltre_word || "")}</strong></td>
+          <td>${escapeHtml(w.category || "")}</td>
+          <td><span class="pill">${escapeHtml(w.status || "")}</span></td>
+          <td style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-ok" onclick="updateWordStatus('${w.id}','approved')">Approuver</button>
+            <button type="button" class="btn btn-sm btn-warn" onclick="updateWordStatus('${w.id}','rejected')">Refuser</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="deleteWord('${w.id}')">Suppr.</button>
+          </td>
+        </tr>
+      `).join("") || `<tr><td colspan="5" class="muted">Aucune paire trouvée.</td></tr>`;
+    }
+
+    async function addWordPair() {
+      const initie = document.getElementById("newInitie").value.trim();
+      const infiltre = document.getElementById("newInfiltre").value.trim();
+      const category = document.getElementById("newCategory").value;
+      const status = document.getElementById("newStatus").value;
+      if (!initie || !infiltre) { toast("Renseignez les deux mots"); return; }
+
+      const nk = normKey(initie, infiltre);
+      if (stateWords.some(w => w.normalized_key === nk)) {
+        toast("Doublon déjà présent");
+        return;
+      }
+
+      const res = await fetch(`${getUrl()}/rest/v1/word_pairs`, {
+        method: "POST",
+        headers: {
+          apikey: getKey(),
+          Authorization: `Bearer ${getToken()}`,
+          "Content-Type": "application/json",
+          Prefer: "return=representation"
+        },
+        body: JSON.stringify({ initie_word: initie, infiltre_word: infiltre, category, normalized_key: nk, status })
+      });
+      const txt = await res.text();
+      if (!res.ok) { setError(`Ajout impossible (HTTP ${res.status}): ${txt}`); return; }
+      document.getElementById("newInitie").value = "";
+      document.getElementById("newInfiltre").value = "";
+      toast("Paire ajoutée");
+      refreshAll();
+    }
+
+    async function updateWordStatus(id, status) {
+      const res = await fetch(`${getUrl()}/rest/v1/word_pairs?id=eq.${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        headers: {
+          apikey: getKey(),
+          Authorization: `Bearer ${getToken()}`,
+          "Content-Type": "application/json",
+          Prefer: "return=representation"
+        },
+        body: JSON.stringify({ status })
+      });
+      const txt = await res.text();
+      if (!res.ok) { setError(`Mise à jour statut impossible (HTTP ${res.status}): ${txt}`); return; }
+      toast(`Statut mis à jour : ${status}`);
+      refreshAll();
+    }
+
+    async function deleteWord(id) {
+      if (!confirm("Supprimer définitivement cette paire ?")) return;
+      const res = await fetch(`${getUrl()}/rest/v1/word_pairs?id=eq.${encodeURIComponent(id)}`, {
+        method: "DELETE",
+        headers: { apikey: getKey(), Authorization: `Bearer ${getToken()}` }
+      });
+      const txt = await res.text();
+      if (!res.ok) { setError(`Suppression impossible (HTTP ${res.status}): ${txt}`); return; }
+      toast("Paire supprimée");
+      refreshAll();
+    }
+
+    async function saveGameSettings() {
+      const payload = {
+        default_timer_seconds: parseInt(document.getElementById("cfgTimer").value, 10) || 15,
+        announcement: document.getElementById("cfgAnnouncement").value.trim(),
+        events_enabled: document.getElementById("cfgEvents").checked,
+        paranoia_default: document.getElementById("cfgParanoia").checked,
+        updated_at: new Date().toISOString()
+      };
+      const res = await fetch(`${getUrl()}/rest/v1/game_settings?id=eq.default`, {
+        method: "PATCH",
+        headers: {
+          apikey: getKey(),
+          Authorization: `Bearer ${getToken()}`,
+          "Content-Type": "application/json",
+          Prefer: "return=representation"
+        },
+        body: JSON.stringify(payload)
+      });
+      const txt = await res.text();
+      if (!res.ok) { setError(`Sauvegarde paramètres impossible (HTTP ${res.status}): ${txt}`); return; }
+      toast("Paramètres enregistrés");
+      refreshAll();
+    }
+
+    function renderProfilesTable() {
+      document.getElementById("profilesTbody").innerHTML = stateProfiles.map(p => `
+        <tr>
+          <td>${escapeHtml(p.email || "—")}</td>
+          <td class="muted">${escapeHtml(p.id || "")}</td>
+          <td><span class="pill">${escapeHtml(p.role || "user")}</span></td>
+          <td>${p.is_vip ? "⭐ VIP" : "Standard"}</td>
+          <td style="display:flex;gap:6px;">
+            <button type="button" class="btn btn-sm" onclick="toggleProfileVip('${p.id}', ${!p.is_vip})">Basculer VIP</button>
+            <button type="button" class="btn btn-sm" onclick="toggleProfileRole('${p.id}', '${p.role === "admin" ? "user" : "admin"}')">Rôle</button>
+          </td>
+        </tr>
+      `).join("") || `<tr><td colspan="5" class="muted">Aucun profil visible.</td></tr>`;
+    }
+
+    async function toggleProfileVip(id, nextVip) {
+      const res = await fetch(`${getUrl()}/rest/v1/profiles?id=eq.${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        headers: {
+          apikey: getKey(),
+          Authorization: `Bearer ${getToken()}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ is_vip: nextVip })
+      });
+      const txt = await res.text();
+      if (!res.ok) { setError(`Mise à jour VIP impossible (HTTP ${res.status}): ${txt}`); return; }
+      toast("VIP mis à jour");
+      refreshAll();
+    }
+
+    async function toggleProfileRole(id, nextRole) {
+      const res = await fetch(`${getUrl()}/rest/v1/profiles?id=eq.${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        headers: {
+          apikey: getKey(),
+          Authorization: `Bearer ${getToken()}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ role: nextRole })
+      });
+      const txt = await res.text();
+      if (!res.ok) { setError(`Mise à jour rôle impossible (HTTP ${res.status}): ${txt}`); return; }
+      toast(`Rôle : ${nextRole}`);
+      refreshAll();
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    }
+
+    if (localStorage.getItem(K_THEME) === "light") document.body.classList.add("light");
+    document.getElementById("sbUrl").value = localStorage.getItem(K_URL) || DEFAULT_URL;
+    document.getElementById("sbKey").value = localStorage.getItem(K_KEY) || "";
+    renderSession();
+    refreshAll();
+  </script>
+</body>
+</html>

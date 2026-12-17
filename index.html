@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FAUX RÔLE — Le Party Game d'Infiltration</title>
+  <meta name="description" content="Découvre FAUX RÔLE : le jeu de bluff et de déduction entre amis. Joue en ligne ou hors-ligne et propose tes propres paires de mots." />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="manifest" href="./manifest.json" />
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: #0f172a;
+      --card: #162033;
+      --border: #27354f;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --danger: #f87171;
+    }
+    body.light {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --card: #f8fafc;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-2: #4f46e5;
+      --success: #059669;
+      --warning: #d97706;
+      --danger: #dc2626;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    body.light header {
+      background: rgba(255, 255, 255, 0.9);
+    }
+    .nav-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.1rem;
+      letter-spacing: 0.04em;
+    }
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      font-weight: 900;
+    }
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 0.92rem;
+    }
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    nav a:hover { color: var(--text); }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      border: none;
+    }
+    .btn-sm { padding: 7px 12px; font-size: 0.84rem; border-radius: 10px; }
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 28px 18px;
+    }
+    .announcement {
+      background: linear-gradient(90deg, rgba(56,189,248,0.16), rgba(129,140,248,0.16));
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 12px 16px;
+      border-radius: 14px;
+      margin-bottom: 22px;
+      display: none;
+      font-weight: 600;
+    }
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 32px 24px;
+      display: grid;
+      grid-template-columns: 1.3fr 0.9fr;
+      gap: 24px;
+      align-items: center;
+    }
+    @media (max-width: 820px) {
+      .hero { grid-template-columns: 1fr; padding: 24px 18px; }
+    }
+    h1 {
+      margin: 0 0 12px 0;
+      font-size: clamp(1.8rem, 4vw, 2.7rem);
+      line-height: 1.15;
+    }
+    .muted { color: var(--muted); }
+    .cta-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+    .stats-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      display: grid;
+      gap: 14px;
+    }
+    .stat-num {
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--accent);
+      line-height: 1.1;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-top: 18px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+    }
+    .card h3 { margin: 0 0 8px 0; font-size: 1.1rem; }
+    section { margin-top: 40px; }
+    section h2 { margin: 0 0 8px 0; font-size: 1.5rem; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--muted);
+    }
+    input, select {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    .msg {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      display: none;
+      font-weight: 600;
+    }
+    .msg.ok { display: block; background: rgba(52,211,153,0.15); border: 1px solid var(--success); color: var(--success); }
+    .msg.err { display: block; background: rgba(248,113,113,0.15); border: 1px solid var(--danger); color: var(--danger); }
+    footer {
+      margin-top: 52px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 24px 18px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .footer-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-inner">
+      <div class="brand">
+        <div class="brand-badge">FR</div>
+        <span>FAUX RÔLE</span>
+      </div>
+      <nav>
+        <a href="#concept">Concept</a>
+        <a href="#regles">Règles</a>
+        <a href="#proposer">Proposer un mot</a>
+        <a href="#installer">Installer</a>
+      </nav>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button type="button" class="btn btn-sm" id="themeToggle" onclick="toggleTheme()">☀️ / 🌙</button>
+        <a href="./app.html" class="btn btn-primary btn-sm">▶ Jouer</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="announcementBanner" class="announcement"></div>
+
+    <section class="hero" id="concept" style="margin-top:0;">
+      <div>
+        <span style="display:inline-block;padding:4px 10px;border-radius:999px;background:rgba(56,189,248,0.15);color:var(--accent);font-weight:800;font-size:0.8rem;margin-bottom:10px;">
+          PARTY GAME • DÉDUCTION & BLUFF
+        </span>
+        <h1>Démasque l'Infiltré sans révéler ton mot secret.</h1>
+        <p class="muted">
+          Réunis tes amis autour d'un même écran : chacun reçoit un mot secret, sauf l'Infiltré qui n'a qu'un indice ou un mot voisin. Décrivez, observez les hésitations et votez avant la fin du chrono !
+        </p>
+        <div class="cta-row">
+          <a href="./app.html" class="btn btn-primary">Lancer l'application</a>
+          <a href="#proposer" class="btn">Proposer une paire de mots</a>
+          <a href="./admin.html" class="btn btn-sm">Tableau Admin</a>
+        </div>
+      </div>
+
+      <div class="stats-box">
+        <div>
+          <div class="muted" style="font-size:0.82rem;font-weight:700;">PAIRES DE MOTS APPROUVÉES</div>
+          <div class="stat-num" id="approvedCount">—</div>
+          <div class="muted" style="font-size:0.82rem;" id="syncStatusText">Synchronisation avec Supabase...</div>
+        </div>
+        <div style="border-top:1px solid var(--border);padding-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:0.86rem;">
+          <div>
+            <span class="muted">Chrono par défaut :</span><br>
+            <strong id="timerSetting">—</strong>
+          </div>
+          <div>
+            <span class="muted">Événements :</span><br>
+            <strong id="eventsSetting">—</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="regles">
+      <h2>Comment jouer à FAUX RÔLE</h2>
+      <p class="muted">Une partie se joue en quelques minutes à partir de 3 joueurs.</p>
+      <div class="grid-3">
+        <div class="card">
+          <h3>1. Les Initiés</h3>
+          <p class="muted">La majorité des joueurs reçoivent le même mot secret. Donne des indices subtils pour montrer que tu connais le mot sans le rendre trop évident.</p>
+        </div>
+        <div class="card">
+          <h3>2. L'Infiltré</h3>
+          <p class="muted">Il reçoit un mot proche ou un indice limité. Il doit écouter les autres, bluffer avec assurance et éviter les votes contre lui.</p>
+        </div>
+        <div class="card">
+          <h3>3. Débat & Vote</h3>
+          <p class="muted">Chacun donne un indice chacun son tour dans le temps imparti, puis le groupe vote pour éliminer le suspect principal.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="proposer">
+      <h2>Proposer une paire de mots</h2>
+      <p class="muted">Suggère deux mots proches mais distincts. Chaque proposition passe par la validation de l'équipe avant d'apparaître dans le jeu.</p>
+
+      <div class="card" style="margin-top:14px;">
+        <form id="submitPairForm" onsubmit="handleSubmitPair(event)">
+          <div class="form-grid">
+            <div>
+              <label for="initieWord">Mot des Initiés</label>
+              <input id="initieWord" type="text" required placeholder="Ex. : Pizza" />
+            </div>
+            <div>
+              <label for="infiltreWord">Mot de l'Infiltré</label>
+              <input id="infiltreWord" type="text" required placeholder="Ex. : Burger" />
+            </div>
+            <div>
+              <label for="pairCategory">Catégorie</label>
+              <select id="pairCategory">
+                <option value="Quotidien">Quotidien</option>
+                <option value="Gastronomie">Gastronomie</option>
+                <option value="Voyage">Voyage</option>
+                <option value="Pop Culture">Pop Culture</option>
+                <option value="Nature">Nature</option>
+                <option value="Humour">Humour</option>
+              </select>
+            </div>
+            <div>
+              <label for="submitterEmail">Email (optionnel)</label>
+              <input id="submitterEmail" type="email" placeholder="joueur@exemple.com" />
+            </div>
+          </div>
+
+          <div class="cta-row" style="margin-top:16px;">
+            <button type="submit" class="btn btn-primary" id="submitPairBtn">Envoyer la proposition</button>
+            <button type="button" class="btn btn-sm" onclick="openAuthModal()">Connexion rapide (si requise)</button>
+          </div>
+
+          <div id="formMsg" class="msg"></div>
+        </form>
+      </div>
+    </section>
+
+    <section id="installer">
+      <h2>Installer l'application (PWA)</h2>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Android (Chrome)</h3>
+          <p class="muted">Ouvre <strong>./app.html</strong> dans Chrome, appuie sur les <strong>3 points ⋮</strong> en haut à droite puis sélectionne <strong>« Ajouter à l'écran d'accueil »</strong> ou <strong>« Installer l'application »</strong>.</p>
+        </div>
+        <div class="card">
+          <h3>iPhone / iPad (Safari)</h3>
+          <p class="muted">Ouvre <strong>./app.html</strong> dans Safari, appuie sur le bouton <strong>Partager</strong> puis choisis <strong>« Sur l'écran d'accueil »</strong>.</p>
+        </div>
+        <div class="card">
+          <h3>Mode Hors-Ligne</h3>
+          <p class="muted">Une fois les packs synchronisés dans l'application, tu peux lancer des parties même sans connexion internet.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div>
+        <strong>FAUX RÔLE</strong> — Site officiel des joueurs
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+        <a href="./app.html" class="btn btn-sm">Application</a>
+        <a href="./admin.html" class="btn btn-sm">Admin</a>
+        <button type="button" class="btn btn-sm" onclick="openConfigModal()">⚙️ Config Supabase</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modale Config Supabase -->
+  <div id="configModal" class="modal-backdrop" onclick="if(event.target===this)closeConfigModal()">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 style="margin:0;">Configuration Supabase</h3>
+        <button type="button" class="btn btn-sm" onclick="closeConfigModal()">✕</button>
+      </div>
+      <label for="cfgUrl">URL du projet Supabase</label>
+      <input id="cfgUrl" type="url" placeholder="https://wfqczghfoljahhurvtti.supabase.co" style="margin-bottom:12px;" />
+      <label for="cfgKey">Clé publique (anon / publishable)</label>
+      <input id="cfgKey" type="text" placeholder="sb_publishable_... ou eyJ..." style="margin-bottom:14px;" />
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button type="button" class="btn btn-sm" onclick="closeConfigModal()">Annuler</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="saveConfig()">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modale Connexion rapide -->
+  <div id="authModal" class="modal-backdrop" onclick="if(event.target===this)closeAuthModal()">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 style="margin:0;">Connexion compte joueur</h3>
+        <button type="button" class="btn btn-sm" onclick="closeAuthModal()">✕</button>
+      </div>
+      <p class="muted" style="font-size:0.86rem;margin-top:0;">Utile uniquement si votre règle RLS exige une session authentifiée pour insérer une paire.</p>
+      <label for="authEmail">Adresse email</label>
+      <input id="authEmail" type="email" placeholder="tagopatrick7@gmail.com" style="margin-bottom:10px;" />
+      <label for="authPass">Mot de passe</label>
+      <input id="authPass" type="password" placeholder="••••••••" style="margin-bottom:14px;" />
+      <div id="authStatus" class="muted" style="font-size:0.84rem;margin-bottom:12px;"></div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button type="button" class="btn btn-sm" onclick="signOutUser()">Déconnexion</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="signInUser()">Se connecter</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_URL = "https://wfqczghfoljahhurvtti.supabase.co";
+    const THEME_KEY = "faux_role_theme";
+    const URL_KEY = "faux_role_sb_url";
+    const PUBLIC_KEY_STORAGE = "faux_role_sb_key";
+    const SESSION_KEY = "faux_role_sb_session";
+
+    function applyTheme() {
+      const saved = localStorage.getItem(THEME_KEY) || "dark";
+      document.body.classList.toggle("light", saved === "light");
+    }
+    function toggleTheme() {
+      const isLight = document.body.classList.toggle("light");
+      localStorage.setItem(THEME_KEY, isLight ? "light" : "dark");
+    }
+
+    function getSbUrl() {
+      const raw = (localStorage.getItem(URL_KEY) || DEFAULT_URL).trim();
+      return raw.replace(/\/+$/, "").replace(/\/rest\/v1$/i, "");
+    }
+    function getSbKey() {
+      return (localStorage.getItem(PUBLIC_KEY_STORAGE) || "").trim();
+    }
+    function getSession() {
+      try { return JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); }
+      catch { return null; }
+    }
+    function getBearerToken() {
+      const s = getSession();
+      return (s && s.access_token) ? s.access_token : getSbKey();
+    }
+
+    function openConfigModal() {
+      document.getElementById("cfgUrl").value = getSbUrl();
+      document.getElementById("cfgKey").value = getSbKey();
+      document.getElementById("configModal").classList.add("open");
+    }
+    function closeConfigModal() {
+      document.getElementById("configModal").classList.remove("open");
+    }
+    function saveConfig() {
+      const urlVal = document.getElementById("cfgUrl").value.trim().replace(/\/+$/, "").replace(/\/rest\/v1$/i, "");
+      const keyVal = document.getElementById("cfgKey").value.trim();
+      if (keyVal.startsWith("sb_secret_")) {
+        alert("Attention : ne collez jamais une clé secrète (sb_secret_) côté client. Utilisez la clé publique.");
+        return;
+      }
+      localStorage.setItem(URL_KEY, urlVal || DEFAULT_URL);
+      if (keyVal) localStorage.setItem(PUBLIC_KEY_STORAGE, keyVal);
+      closeConfigModal();
+      loadLiveStats();
+    }
+
+    function openAuthModal() {
+      const s = getSession();
+      const statusEl = document.getElementById("authStatus");
+      statusEl.textContent = s && s.user ? `Connecté en tant que ${s.user.email}` : "Non connecté (mode public)";
+      document.getElementById("authModal").classList.add("open");
+    }
+    function closeAuthModal() {
+      document.getElementById("authModal").classList.remove("open");
+    }
+    async function signInUser() {
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPass").value;
+      const key = getSbKey();
+      const statusEl = document.getElementById("authStatus");
+      if (!key) { statusEl.textContent = "Configurez d'abord la clé publique Supabase."; return; }
+      statusEl.textContent = "Connexion en cours...";
+      try {
+        const res = await fetch(`${getSbUrl()}/auth/v1/token?grant_type=password`, {
+          method: "POST",
+          headers: { apikey: key, "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          statusEl.textContent = `Erreur (${res.status}) : ${data.msg || data.error_description || "Échec connexion"}`;
+          return;
+        }
+        localStorage.setItem(SESSION_KEY, JSON.stringify(data));
+        statusEl.textContent = `Connecté : ${data.user?.email || email}`;
+        setTimeout(closeAuthModal, 600);
+      } catch (e) {
+        statusEl.textContent = "Erreur réseau : " + e.message;
+      }
+    }
+    function signOutUser() {
+      localStorage.removeItem(SESSION_KEY);
+      document.getElementById("authStatus").textContent = "Déconnecté.";
+    }
+
+    function normalizeKey(a, b) {
+      const clean = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+      return [clean(a), clean(b)].sort().join("--");
+    }
+
+    function showFormMessage(type, text) {
+      const el = document.getElementById("formMsg");
+      el.className = `msg ${type}`;
+      el.textContent = text;
+    }
+
+    async function loadLiveStats() {
+      const key = getSbKey();
+      const countEl = document.getElementById("approvedCount");
+      const statusEl = document.getElementById("syncStatusText");
+      const timerEl = document.getElementById("timerSetting");
+      const eventsEl = document.getElementById("eventsSetting");
+      const bannerEl = document.getElementById("announcementBanner");
+
+      if (!key) {
+        countEl.textContent = "Pack local";
+        statusEl.textContent = "Ajoutez votre clé publique dans ⚙️ Config Supabase pour lire les stats en direct.";
+        timerEl.textContent = "15s";
+        eventsEl.textContent = "Activés";
+        return;
+      }
+
+      const headers = { apikey: key, Authorization: `Bearer ${getBearerToken()}` };
+      try {
+        const [wordsRes, settingsRes] = await Promise.all([
+          fetch(`${getSbUrl()}/rest/v1/word_pairs?select=id&status=eq.approved`, { headers }),
+          fetch(`${getSbUrl()}/rest/v1/game_settings?select=*&limit=1`, { headers })
+        ]);
+
+        if (wordsRes.ok) {
+          const words = await wordsRes.json();
+          countEl.textContent = String(Array.isArray(words) ? words.length : 0);
+          statusEl.textContent = "Connecté à Supabase (HTTP 200)";
+        } else {
+          countEl.textContent = "—";
+          statusEl.textContent = `Lecture paires : HTTP ${wordsRes.status}`;
+        }
+
+        if (settingsRes.ok) {
+          const rows = await settingsRes.json();
+          const cfg = Array.isArray(rows) && rows[0] ? rows[0] : null;
+          if (cfg) {
+            timerEl.textContent = `${cfg.default_timer_seconds ?? 15}s`;
+            eventsEl.textContent = cfg.events_enabled ? "Activés" : "Désactivés";
+            if (cfg.announcement && cfg.announcement.trim()) {
+              bannerEl.textContent = `📢 ${cfg.announcement.trim()}`;
+              bannerEl.style.display = "block";
+            } else {
+              bannerEl.style.display = "none";
+            }
+          }
+        }
+      } catch (err) {
+        statusEl.textContent = "Mode hors-ligne / réseau indisponible";
+      }
+    }
+
+    async function handleSubmitPair(e) {
+      e.preventDefault();
+      const initie = document.getElementById("initieWord").value.trim();
+      const infiltre = document.getElementById("infiltreWord").value.trim();
+      const category = document.getElementById("pairCategory").value;
+      const email = document.getElementById("submitterEmail").value.trim() || null;
+      const btn = document.getElementById("submitPairBtn");
+
+      if (!initie || !infiltre) {
+        showFormMessage("err", "Veuillez renseigner les deux mots.");
+        return;
+      }
+      if (initie.toLowerCase() === infiltre.toLowerCase()) {
+        showFormMessage("err", "Les deux mots doivent être différents.");
+        return;
+      }
+
+      const key = getSbKey();
+      if (!key) {
+        showFormMessage("err", "Clé publique Supabase manquante. Cliquez sur ⚙️ Config Supabase en bas de page.");
+        return;
+      }
+
+      const normKey = normalizeKey(initie, infiltre);
+      const headers = {
+        apikey: key,
+        Authorization: `Bearer ${getBearerToken()}`,
+        "Content-Type": "application/json",
+        Prefer: "return=representation"
+      };
+
+      btn.disabled = true;
+      btn.textContent = "Vérification...";
+      try {
+        const checkRes = await fetch(
+          `${getSbUrl()}/rest/v1/word_pairs?select=id&normalized_key=eq.${encodeURIComponent(normKey)}&limit=1`,
+          { headers }
+        );
+        if (checkRes.ok) {
+          const existing = await checkRes.json();
+          if (Array.isArray(existing) && existing.length > 0) {
+            showFormMessage("err", "Cette paire de mots (ou son inversion) a déjà été proposée !");
+            return;
+          }
+        }
+
+        const payload = {
+          initie_word: initie,
+          infiltre_word: infiltre,
+          category,
+          normalized_key: normKey,
+          status: "pending",
+          submitted_by_email: email
+        };
+
+        const postRes = await fetch(`${getSbUrl()}/rest/v1/word_pairs`, {
+          method: "POST",
+          headers,
+          body: JSON.stringify(payload)
+        });
+        const bodyText = await postRes.text();
+        if (!postRes.ok) {
+          showFormMessage("err", `Échec de l'envoi (HTTP ${postRes.status}) : ${bodyText}`);
+          return;
+        }
+
+        document.getElementById("submitPairForm").reset();
+        showFormMessage("ok", "Merci ! Votre paire de mots a été envoyée en attente de validation.");
+      } catch (err) {
+        showFormMessage("err", "Erreur réseau : " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Envoyer la proposition";
+      }
+    }
+
+    applyTheme();
+    loadLiveStats();
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+  </script>
+</body>
+</html>
