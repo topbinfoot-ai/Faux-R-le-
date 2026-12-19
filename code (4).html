@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FAUX RÔLE — Application</title>
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="manifest" href="./manifest.json" />
+  <style>
+    :root {
+      --bg: #050811;
+      --surface: #0f172a;
+      --card: #162033;
+      --card-2: #1e293b;
+      --border: #27354f;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #6366f1;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --danger: #f87171;
+      --ghost: #c084fc;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+    body.light {
+      --bg: #eef2f7;
+      --surface: #ffffff;
+      --card: #f8fafc;
+      --card-2: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-2: #4f46e5;
+      --success: #059669;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --ghost: #7e22ce;
+      --shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at top right, rgba(99, 102, 241, 0.14), transparent 36%),
+        radial-gradient(circle at top left, rgba(56, 189, 248, 0.12), transparent 32%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    body.light .topbar { background: rgba(255, 255, 255, 0.92); }
+    .brand { font-weight: 900; letter-spacing: 0.4px; font-size: 1rem; }
+    .app-wrap { max-width: 600px; margin: 0 auto; padding: 16px 14px 72px; }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px;
+      border-radius: 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 9px 4px;
+      border-radius: 11px;
+      font-weight: 800;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    h2, h3 { margin: 0 0 10px 0; }
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--accent); }
+    .btn {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; border: none; }
+    .btn-warn { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; border: none; }
+    .btn-ghost { background: linear-gradient(135deg, #a855f7, #7e22ce); color: #fff; border: none; }
+    .btn-sm { width: auto; padding: 7px 10px; font-size: 0.82rem; border-radius: 10px; }
+    .role-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      text-align: center;
+      margin: 12px 0;
+    }
+    .secret-word { font-size: 1.8rem; font-weight: 900; color: var(--accent); margin: 8px 0; }
+    .timer-display { font-size: 2.8rem; font-weight: 900; text-align: center; letter-spacing: 2px; margin: 6px 0; color: var(--accent); }
+    .timer-display.urgent { color: var(--danger); }
+    .player-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .player-tile {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 10px;
+      text-align: center;
+      cursor: pointer;
+      color: var(--text);
+      font-weight: 800;
+    }
+    .player-tile:hover { border-color: var(--accent); }
+    .player-tile.dead { opacity: 0.5; text-decoration: line-through; cursor: default; }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; margin-top: 5px; }
+    .badge-initie { background: rgba(52, 211, 153, 0.16); color: var(--success); }
+    .badge-infiltre { background: rgba(248, 113, 113, 0.16); color: var(--danger); }
+    .badge-fantome { background: rgba(192, 132, 252, 0.2); color: var(--ghost); }
+    .summary-row { display: flex; justify-content: space-between; align-items: center; padding: 10px; border-bottom: 1px solid var(--border); font-size: 0.9rem; font-weight: 700; gap: 8px; }
+    .summary-row:last-child { border-bottom: none; }
+    .dare-box {
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 12px;
+      text-align: left;
+    }
+    .room-code {
+      font-size: 1.6rem;
+      font-weight: 900;
+      letter-spacing: 3px;
+      color: var(--accent);
+      text-align: center;
+      padding: 8px 0;
+    }
+    .chain-log {
+      max-height: 220px;
+      overflow-y: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      margin-top: 10px;
+    }
+    .muted { color: var(--muted); font-size: 0.85rem; }
+    .status-line { font-size: 0.85rem; font-weight: 700; margin-top: 8px; }
+    .ok { color: var(--success); }
+    .err { color: var(--danger); }
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78); z-index: 100; align-items: center; justify-content: center; padding: 14px; }
+    .modal-backdrop.open { display: flex; }
+    .modal-card { width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 20px; }
+    pre.diag { background: #020617; color: #a5f3fc; padding: 12px; border-radius: 12px; font-size: 0.78rem; white-space: pre-wrap; word-break: break-word; max-height: 240px; overflow-y: auto; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">🎭 FAUX RÔLE</div>
+    <div style="display:flex;gap:6px;align-items:center;">
+      <button type="button" class="btn btn-sm" onclick="openRules()">📖 Règles</button>
+      <a href="./index.html" class="btn btn-sm" style="text-decoration:none;display:inline-flex;align-items:center;" id="siteLink">Site</a>
+      <button type="button" class="btn btn-sm" id="soundBtn" onclick="toggleSound()" title="Son">🔊</button>
+      <button type="button" class="btn btn-sm" onclick="toggleTheme()" title="Thème">☀️</button>
+      <button type="button" class="btn btn-sm" onclick="openSettings()" title="Paramètres">⚙️</button>
+    </div>
+  </div>
+
+  <div class="app-wrap">
+    <div id="fatalErrorBanner" class="card err" style="display:none;border-color:var(--danger);"></div>
+
+    <div class="tabs">
+      <button type="button" class="tab-btn active" id="tabGameBtn" onclick="switchTab('game')">🎮 Soirée</button>
+      <button type="button" class="tab-btn" id="tabRemoteBtn" onclick="switchTab('remote')">🌐 Distance</button>
+      <button type="button" class="tab-btn" id="tabHistoryBtn" onclick="switchTab('history')">📜 Historique</button>
+      <button type="button" class="tab-btn" id="tabSyncBtn" onclick="switchTab('sync')">☁️ Synchro</button>
+    </div>
+
+    <!-- ONGLET 1 : SOIRÉE (PRÉSENTIEL) -->
+    <div id="viewGame">
+      <div class="card" id="setupCard">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <h3 style="margin:0;">Configuration</h3>
+          <select id="langSelect" style="width:auto;margin:0;padding:6px 10px;font-size:0.84rem;" onchange="changeLanguage()">
+            <option value="fr">🇫🇷 Français</option>
+            <option value="en">🇬🇧 English</option>
+            <option value="es">🇪🇸 Español</option>
+            <option value="pt">🇵🇹 Português</option>
+          </select>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+          <div>
+            <label for="playerCount">Joueurs (3-12)</label>
+            <input id="playerCount" type="number" min="3" max="12" value="4" />
+          </div>
+          <div>
+            <label for="impostorCount">Infiltrés</label>
+            <input id="impostorCount" type="number" min="1" max="4" value="1" />
+          </div>
+          <div>
+            <label for="ghostCount">Fantômes 👻</label>
+            <input id="ghostCount" type="number" min="0" max="2" value="1" />
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+          <div>
+            <label for="ghostMode">Mode Fantôme</label>
+            <select id="ghostMode">
+              <option value="pure">Pur (0 mot)</option>
+              <option value="hint">1 indice flou</option>
+            </select>
+          </div>
+          <div>
+            <label for="categoryFilter">Catégorie</label>
+            <select id="categoryFilter"></select>
+          </div>
+          <div>
+            <label for="turnSeconds">Chrono / joueur</label>
+            <select id="turnSeconds">
+              <option value="15" selected>15 s</option>
+              <option value="20">20 s</option>
+              <option value="30">30 s</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div>
+            <label for="dareIntensity">Intensité défis</label>
+            <select id="dareIntensity">
+              <option value="cool">Cool</option>
+              <option value="party" selected>Soirée</option>
+              <option value="chaos">Chaos</option>
+            </select>
+          </div>
+          <div style="display:flex;align-items:flex-end;margin-bottom:12px;">
+            <button type="button" class="btn btn-sm" style="width:100%;" onclick="resetUsedPairs()">↺ Reset anti-doublon</button>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-primary" onclick="startTurnByTurnSetup()">Démarrer (nom & mot un par un)</button>
+        <div id="roundInfo" class="muted" style="margin-top:8px;"></div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;">
+          <button type="button" class="btn btn-sm" style="width:100%;" onclick="downloadWordLibrary()">⬇️ Télécharger JSON</button>
+          <label class="btn btn-sm" style="width:100%;text-align:center;margin:0;cursor:pointer;">
+            ⬆️ Importer JSON
+            <input type="file" accept=".json,application/json" style="display:none;" onchange="importWordLibrary(event)" />
+          </label>
+        </div>
+        <div id="libMsg" class="status-line"></div>
+      </div>
+
+      <!-- PHASE 2 : NOM + RÉVÉLATION UN PAR UN -->
+      <div class="card" id="passCard" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h3 id="passStepTitle" style="margin:0;">Joueur 1</h3>
+          <span class="muted" id="playerProgress">1 / 4</span>
+        </div>
+
+        <label for="passNameInput" style="margin-top:10px;">Prénom de ce joueur</label>
+        <input id="passNameInput" type="text" placeholder="Ex : Moussa" />
+
+        <div class="role-box">
+          <div id="wordHiddenNotice" class="muted">Entre ton prénom puis appuie sur Révéler pour voir ton mot secret.</div>
+          <div id="revealedArea" style="display:none;">
+            <div id="roleBadge" style="font-weight:900;font-size:1.05rem;"></div>
+            <div class="secret-word" id="secretWordDisplay">—</div>
+            <div class="muted" id="roleHintDisplay"></div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <button type="button" class="btn btn-warn" id="revealBtn" onclick="revealCurrentWord()">👁️ Révéler</button>
+          <button type="button" class="btn btn-primary" id="nextPlayerBtn" onclick="nextPlayer()">Joueur suivant →</button>
+        </div>
+      </div>
+
+      <!-- PHASE 3 : TOUR D'INDICES (15S PAR JOUEUR) -->
+      <div class="card" id="debateCard" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h3 style="margin:0;">🎙️ Indices (15s / joueur)</h3>
+          <span class="muted" id="speakerProgress">1 / 4</span>
+        </div>
+
+        <div class="role-box" style="margin:12px 0;">
+          <div class="muted" id="roundNumberLabel">Tour 1</div>
+          <div style="font-size:1.35rem;font-weight:900;margin-top:4px;" id="activeSpeakerName">—</div>
+          <div class="timer-display" id="timerDisplay">00:15</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
+            <button type="button" class="btn btn-primary btn-sm" style="width:100%;" id="timerToggleBtn" onclick="toggleTimer()">▶ Lancer</button>
+            <button type="button" class="btn btn-warn btn-sm" style="width:100%;" onclick="nextSpeakerTurn()">Joueur suivant →</button>
+          </div>
+        </div>
+
+        <div class="dare-box" style="margin-top:0;margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="color:var(--warning);">⚡ Défi de parole</strong>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn btn-sm" onclick="drawDebateDare()">🎲</button>
+              <button type="button" class="btn btn-sm" onclick="skipDare('debateDareText')">Passer</button>
+            </div>
+          </div>
+          <div id="debateDareText" style="margin-top:6px;font-size:0.9rem;"></div>
+        </div>
+
+        <button type="button" class="btn" onclick="goToVote()">🗳️ Passer au vote</button>
+      </div>
+
+      <!-- PHASE 4 : VOTE & ÉLIMINATION -->
+      <div class="card" id="voteCard" style="display:none;">
+        <h3>🗳️ Vote d'élimination</h3>
+        <div class="muted">Appuie sur le joueur suspecté pour révéler son rôle.</div>
+        <div id="voteGrid" class="player-grid"></div>
+
+        <div id="eliminationFeedback" class="role-box" style="display:none;margin-top:14px;">
+          <div id="elimTitle" style="font-weight:900;font-size:1.12rem;"></div>
+          <div id="elimRoleBadge" style="margin:8px 0;"></div>
+
+          <div id="ghostGuessBox" style="display:none;margin-top:12px;text-align:left;">
+            <label for="ghostGuessInput">👻 Dernière chance du Fantôme : devine le mot des Initiés !</label>
+            <input id="ghostGuessInput" type="text" />
+            <button type="button" class="btn btn-ghost" onclick="submitGhostGuess()">Valider la tentative du Fantôme</button>
+          </div>
+
+          <div class="dare-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong style="color:var(--warning);">⚡ Gage / Défi</strong>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="btn btn-sm" onclick="drawNewDare()">🎲</button>
+                <button type="button" class="btn btn-sm" onclick="skipDare('dareText')">Passer</button>
+              </div>
+            </div>
+            <div id="dareText" style="margin-top:6px;font-size:0.9rem;"></div>
+          </div>
+
+          <button type="button" class="btn btn-primary" id="continueAfterElimBtn" style="margin-top:12px;display:none;" onclick="continueRound()">Continuer le tour suivant →</button>
+        </div>
+      </div>
+
+      <!-- PHASE 5 : FIN DE MANCHE -->
+      <div class="card" id="endCard" style="display:none;">
+        <div style="text-align:center;">
+          <div id="winnerBanner" style="font-size:1.35rem;font-weight:900;margin-bottom:6px;"></div>
+          <div id="winnerSubtitle" class="muted" style="margin-bottom:14px;"></div>
+        </div>
+
+        <div class="role-box" style="text-align:left;padding:14px;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+            <span class="muted">Mot des Initiés :</span>
+            <strong id="revealInitieWord" style="color:var(--success);">—</strong>
+          </div>
+          <div style="display:flex;justify-content:space-between;">
+            <span class="muted">Mot des Infiltrés :</span>
+            <strong id="revealInfiltreWord" style="color:var(--danger);">—</strong>
+          </div>
+        </div>
+
+        <div id="finalRolesList" style="margin:12px 0;"></div>
+
+        <div class="dare-box">
+          <div style="font-weight:800;color:var(--warning);margin-bottom:4px;">⚡ Défi final</div>
+          <div id="endDareText" style="font-size:0.9rem;"></div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:14px;">
+          <button type="button" class="btn btn-primary" onclick="startTurnByTurnSetup()">🔄 Rejouer</button>
+          <button type="button" class="btn btn-warn" onclick="copyRecapWhatsapp()">📋 Copier</button>
+          <button type="button" class="btn" onclick="backToSetup()">⚙️ Config</button>
+        </div>
+        <div id="copyMsg" class="status-line ok"></div>
+      </div>
+    </div>
+
+    <!-- ONGLET 2 : À DISTANCE (CHAÎNE DE MOTS) -->
+    <div id="viewRemote" style="display:none;">
+      <div class="card">
+        <h3>🌐 Salon à distance — Chaîne de mots</h3>
+        <div class="muted" style="margin-bottom:10px;">
+          1 à plusieurs joueurs chacun chez soi. Prends la dernière lettre du mot précédent (accents tolérés en mode Souple, tirets/espaces acceptés, 3 vies).
+        </div>
+
+        <label for="remotePlayerName">Ton prénom</label>
+        <input id="remotePlayerName" type="text" placeholder="Ex : Aminata" />
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div>
+            <label for="remoteAccentMode">Règle accents</label>
+            <select id="remoteAccentMode">
+              <option value="soft" selected>Souple (sans accent OK)</option>
+              <option value="strict">Strict</option>
+            </select>
+          </div>
+          <div>
+            <label for="remoteCodeInput">Code salon (pour rejoindre)</label>
+            <input id="remoteCodeInput" type="text" placeholder="FR-482" style="text-transform:uppercase;" />
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button type="button" class="btn btn-primary" onclick="createRemoteRoom()">+ Créer un salon</button>
+          <button type="button" class="btn btn-warn" onclick="joinRemoteRoom()">Rejoindre</button>
+        </div>
+        <div id="remoteMsg" class="status-line"></div>
+      </div>
+
+      <div class="card" id="remoteRoomCard" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="muted">Code salon</span>
+          <button type="button" class="btn btn-sm" onclick="refreshRemoteRoom()">↻ Actualiser</button>
+        </div>
+        <div class="room-code" id="remoteActiveCode">------</div>
+
+        <div class="role-box">
+          <div class="muted">Dernier mot de la chaîne</div>
+          <div class="secret-word" id="remoteLastWord">—</div>
+          <div id="remoteTargetLetter" class="status-line ok">Lettre attendue : —</div>
+          <div id="remoteComboInfo" class="muted" style="margin-top:4px;">Combo : 0</div>
+        </div>
+
+        <label for="remoteWordInput">Ton mot</label>
+        <div style="display:grid;grid-template-columns:1fr auto;gap:8px;">
+          <input id="remoteWordInput" type="text" placeholder="Ex : Nuage" style="margin-bottom:0;" onkeydown="if(event.key==='Enter'){event.preventDefault();submitChainWord();}" />
+          <button type="button" class="btn btn-primary btn-sm" style="padding:11px 16px;" onclick="submitChainWord()">Envoyer</button>
+        </div>
+        <div id="remoteMoveMsg" class="status-line"></div>
+
+        <div id="remoteDareBox" class="dare-box" style="display:none;">
+          <strong style="color:var(--warning);">⚡ Défi déclenché</strong>
+          <div id="remoteDareText" style="margin-top:4px;font-size:0.9rem;"></div>
+        </div>
+
+        <div style="margin-top:14px;">
+          <div class="muted" style="font-weight:700;">Joueurs (3 vies max)</div>
+          <div id="remotePlayersList"></div>
+        </div>
+
+        <div class="chain-log" id="remoteChainLog"></div>
+      </div>
+    </div>
+
+    <!-- ONGLET 3 : HISTORIQUE -->
+    <div id="viewHistory" style="display:none;">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <h3 style="margin:0;">🏆 Classement des joueurs</h3>
+          <button type="button" class="btn btn-sm" onclick="clearHistory()">Effacer</button>
+        </div>
+        <div id="leaderboardList" class="muted">Aucune manche enregistrée.</div>
+      </div>
+      <div class="card">
+        <h3>🕒 Dernières manches</h3>
+        <div id="matchHistoryList" class="muted">Aucune manche enregistrée.</div>
+      </div>
+    </div>
+
+    <!-- ONGLET 4 : SYNCHRO -->
+    <div id="viewSync" style="display:none;">
+      <div class="card">
+        <h3>1. Configuration Supabase</h3>
+        <label for="sbUrlInput">URL du projet</label>
+        <input id="sbUrlInput" type="url" placeholder="https://wfqczghfoljahhurvtti.supabase.co" />
+        <label for="sbKeyInput">Clé publique (anon / publishable)</label>
+        <input id="sbKeyInput" type="text" placeholder="sb_publishable_... ou eyJ..." />
+        <div id="secretAlert" class="status-line err" style="display:none;">⚠️ Clé secrète (sb_secret_) interdite.</div>
+        <button type="button" class="btn btn-primary" onclick="saveSupabaseConfig()">Enregistrer</button>
+        <div id="configMsg" class="status-line"></div>
+      </div>
+
+      <div class="card">
+        <h3>2. Connexion par email</h3>
+        <div id="sessionBanner" class="muted" style="margin-bottom:10px;">Déconnecté</div>
+        <label for="loginEmail">Email</label>
+        <input id="loginEmail" type="email" />
+        <label for="loginPassword">Mot de passe</label>
+        <input id="loginPassword" type="password" />
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <button type="button" class="btn btn-primary" onclick="loginEmail()">Connexion</button>
+          <button type="button" class="btn" onclick="logoutEmail()">Déconnexion</button>
+        </div>
+        <div id="authMsg" class="status-line"></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <h3 style="margin:0;">3. Synchronisation</h3>
+          <span class="muted" id="syncCounter">0 mot</span>
+        </div>
+        <button type="button" class="btn btn-warn" onclick="syncWordsFromSupabase()">Synchroniser</button>
+        <div id="syncMsg" class="status-line"></div>
+      </div>
+
+      <div class="card">
+        <h3>4. Proposer une paire de mots</h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div><label for="propInitie">Mot Initié</label><input id="propInitie" type="text" /></div>
+          <div><label for="propInfiltre">Mot Infiltré</label><input id="propInfiltre" type="text" /></div>
+        </div>
+        <label for="propLang">Langue</label>
+        <select id="propLang">
+          <option value="fr">Français</option>
+          <option value="en">English</option>
+          <option value="es">Español</option>
+          <option value="pt">Português</option>
+        </select>
+        <label for="propCategory">Catégorie</label>
+        <select id="propCategory">
+          <option value="Quotidien">Quotidien</option>
+          <option value="Gastronomie">Gastronomie</option>
+          <option value="Voyage">Voyage</option>
+          <option value="Nature">Nature</option>
+          <option value="Pop Culture">Pop Culture</option>
+          <option value="Sport">Sport</option>
+          <option value="Tech">Tech</option>
+        </select>
+        <button type="button" class="btn btn-primary" onclick="proposeWordPair()">Envoyer</button>
+        <div id="propMsg" class="status-line"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE RÈGLES RAPIDES -->
+  <div id="rulesModal" class="modal-backdrop" onclick="if(event.target===this)closeRules()">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 style="margin:0;">📖 Règle rapide (30 s)</h3>
+        <button type="button" class="btn btn-sm" onclick="closeRules()">✕</button>
+      </div>
+      <p class="muted"><strong>✅ Initiés :</strong> ont le mot principal. Donnez un indice subtil.</p>
+      <p class="muted"><strong>🕵️ Infiltrés :</strong> ont un mot proche. Bluffer et survivre.</p>
+      <p class="muted"><strong>👻 Fantôme :</strong> 0 mot (ou indice flou). S'il est éliminé, il peut deviner le mot des Initiés pour voler la victoire.</p>
+      <p class="muted"><strong>🌐 Chaîne à distance :</strong> chaque mot commence par la dernière lettre du précédent. 3 vies, défis sur 3e vie ou combo de 5.</p>
+    </div>
+  </div>
+
+  <!-- MODALE PARAMÈTRES -->
+  <div id="settingsModal" class="modal-backdrop" onclick="if(event.target===this)closeSettings()">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h3 style="margin:0;">⚙️ Paramètres</h3>
+        <button type="button" class="btn btn-sm" onclick="closeSettings()">✕</button>
+      </div>
+      <div class="card" style="padding:14px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button type="button" class="btn btn-sm" onclick="setTheme('dark')">🌙 Sombre</button>
+          <button type="button" class="btn btn-sm" onclick="setTheme('light')">☀️ Clair</button>
+        </div>
+      </div>
+      <div class="card" style="padding:14px;">
+        <div style="display:flex;gap:8px;margin-bottom:10px;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="runDiagnostic()">Diagnostic</button>
+          <button type="button" class="btn btn-sm" onclick="copyDiagnostic()">Copier</button>
+        </div>
+        <pre class="diag" id="diagOutput">Prêt...</pre>
+      </div>
+      <div class="card" style="padding:14px;">
+        <label style="display:flex;align-items:center;gap:8px;color:var(--text);font-weight:600;margin-bottom:8px;">
+          <input type="checkbox" id="optOffline" checked style="width:auto;margin:0;" onchange="savePrivacyOpts()" />
+          Cache mots hors-ligne
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;color:var(--text);font-weight:600;margin-bottom:12px;">
+          <input type="checkbox" id="optEmailAttach" checked style="width:auto;margin:0;" onchange="savePrivacyOpts()" />
+          Joindre email aux propositions
+        </label>
+        <button type="button" class="btn" style="border-color:var(--danger);color:var(--danger);" onclick="resetLocalData()">Réinitialiser</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.addEventListener("error", (ev) => {
+      const el = document.getElementById("fatalErrorBanner");
+      if (el) { el.style.display = "block"; el.textContent = "Erreur JS : " + (ev.message || "inconnue"); }
+    });
+
+    const DEFAULT_URL = "https://wfqczghfoljahhurvtti.supabase.co";
+    const KEYS = {
+      theme: "faux_role_theme",
+      url: "faux_role_sb_url",
+      pubKey: "faux_role_sb_key",
+      session: "faux_role_sb_session",
+      words: "faux_role_synced_words",
+      opts: "faux_role_privacy_opts",
+      names: "faux_role_player_names",
+      lang: "faux_role_lang",
+      sound: "faux_role_sound",
+      history: "faux_role_history_v1"
+    };
+
+    const BUILTIN_WORDS_BY_LANG = {
+      fr: [
+        { language: "fr", category: "Quotidien", initie_word: "Immeuble", infiltre_word: "Maison" },
+        { language: "fr", category: "Quotidien", initie_word: "Clé", infiltre_word: "Badge" },
+        { language: "fr", category: "Gastronomie", initie_word: "Café", infiltre_word: "Thé" },
+        { language: "fr", category: "Gastronomie", initie_word: "Baguette", infiltre_word: "Croissant" },
+        { language: "fr", category: "Voyage", initie_word: "Avion", infiltre_word: "Train" },
+        { language: "fr", category: "Voyage", initie_word: "Passeport", infiltre_word: "Carte d'identité" },
+        { language: "fr", category: "Nature", initie_word: "Océan", infiltre_word: "Lac" },
+        { language: "fr", category: "Nature", initie_word: "Montagne", infiltre_word: "Colline" },
+        { language: "fr", category: "Pop Culture", initie_word: "Cinéma", infiltre_word: "Théâtre" },
+        { language: "fr", category: "Sport", initie_word: "Football", infiltre_word: "Rugby" },
+        { language: "fr", category: "Tech", initie_word: "Téléphone", infiltre_word: "Tablette" }
+      ],
+      en: [
+        { language: "en", category: "Daily", initie_word: "Apartment", infiltre_word: "House" },
+        { language: "en", category: "Food", initie_word: "Coffee", infiltre_word: "Tea" },
+        { language: "en", category: "Travel", initie_word: "Plane", infiltre_word: "Train" },
+        { language: "en", category: "Nature", initie_word: "Ocean", infiltre_word: "Lake" },
+        { language: "en", category: "Culture", initie_word: "Cinema", infiltre_word: "Theater" }
+      ],
+      es: [
+        { language: "es", category: "Diario", initie_word: "Edificio", infiltre_word: "Casa" },
+        { language: "es", category: "Comida", initie_word: "Café", infiltre_word: "Té" },
+        { language: "es", category: "Viaje", initie_word: "Avión", infiltre_word: "Tren" },
+        { language: "es", category: "Naturaleza", initie_word: "Océano", infiltre_word: "Lago" },
+        { language: "es", category: "Cultura", initie_word: "Cine", infiltre_word: "Teatro" }
+      ],
+      pt: [
+        { language: "pt", category: "Cotidiano", initie_word: "Prédio", infiltre_word: "Casa" },
+        { language: "pt", category: "Comida", initie_word: "Café", infiltre_word: "Chá" },
+        { language: "pt", category: "Viagem", initie_word: "Avião", infiltre_word: "Trem" },
+        { language: "pt", category: "Natureza", initie_word: "Oceano", infiltre_word: "Lago" },
+        { language: "pt", category: "Cultura", initie_word: "Cinema", infiltre_word: "Teatro" }
+      ]
+    };
+
+    const DARES = {
+      speech: {
+        cool: ["Donne un indice en 2 mots max.", "Glisse « lumière » dans ta phrase."],
+        party: ["Interdiction de dire oui/non.", "Parle avec un accent sérieux."],
+        chaos: ["Chuchote ton indice.", "Fais un seul bruit avant ton mot."]
+      },
+      party: {
+        cool: ["Choisis la prochaine catégorie.", "Fais un compliment au joueur à ta gauche."],
+        party: ["Imite un présentateur TV pendant 10 s.", "Résume le vote en mode film d'action."],
+        chaos: ["Reste figé 10 s à chaque vote.", "Parle en rimes pendant 15 s."]
+      },
+      strategy: {
+        cool: ["Fais voter quelqu'un d'autre que toi au prochain tour."],
+        party: ["Défends un joueur au hasard avant le vote."],
+        chaos: ["Change ton vote au dernier moment si possible."]
+      }
+    };
+
+    const STARTER_WORDS = { fr: "AVION", en: "PLANE", es: "AVION", pt: "AVIAO" };
+
+    let currentLang = localStorage.getItem(KEYS.lang) || "fr";
+    let soundEnabled = localStorage.getItem(KEYS.sound) !== "off";
+    let introPlayed = false;
+    let savedNames = [];
+    let usedPairKeys = new Set();
+    let roundState = null;
+    let timerInterval = null;
+    let timerRemaining = 15;
+    let remotePollTimer = null;
+    let activeRoom = null;
+    let remotePlayers = [];
+    let remoteMoves = [];
+
+    function playTone(freqs, type = "sine", step = 0.1, dur = 0.22) {
+      if (!soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        freqs.forEach((f, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(f, now + i * step);
+          gain.gain.setValueAtTime(0.001, now + i * step);
+          gain.gain.exponentialRampToValueAtTime(0.17, now + i * step + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * step + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * step);
+          osc.stop(now + i * step + dur + 0.03);
+        });
+      } catch {}
+    }
+    const playIntroSound = () => {
+      if (introPlayed) return;
+      introPlayed = true;
+      playTone([523.25, 659.25, 783.99, 1046.5], "triangle", 0.09, 0.26);
+    };
+    const playRevealSound = () => playTone([660], "triangle", 0.05, 0.12);
+    const playTimeoutSound = () => playTone([440, 440], "sawtooth", 0.14, 0.18);
+    const playGhostUnmaskedSound = () => playTone([523.25, 392.0, 311.13, 261.63], "triangle", 0.11, 0.26);
+    const playVictorySound = () => playTone([523.25, 659.25, 783.99, 1046.5], "triangle", 0.1, 0.28);
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      localStorage.setItem(KEYS.sound, soundEnabled ? "on" : "off");
+      document.getElementById("soundBtn").textContent = soundEnabled ? "🔊" : "🔇";
+    }
+    function setTheme(mode) { localStorage.setItem(KEYS.theme, mode); document.body.classList.toggle("light", mode === "light"); }
+    function toggleTheme() { setTheme(document.body.classList.contains("light") ? "dark" : "light"); }
+    function openRules() { document.getElementById("rulesModal").classList.add("open"); }
+    function closeRules() { document.getElementById("rulesModal").classList.remove("open"); }
+    function openSettings() { document.getElementById("settingsModal").classList.add("open"); }
+    function closeSettings() { document.getElementById("settingsModal").classList.remove("open"); }
+
+    function switchTab(tab) {
+      document.getElementById("viewGame").style.display = tab === "game" ? "block" : "none";
+      document.getElementById("viewRemote").style.display = tab === "remote" ? "block" : "none";
+      document.getElementById("viewHistory").style.display = tab === "history" ? "block" : "none";
+      document.getElementById("viewSync").style.display = tab === "sync" ? "block" : "none";
+      document.getElementById("tabGameBtn").classList.toggle("active", tab === "game");
+      document.getElementById("tabRemoteBtn").classList.toggle("active", tab === "remote");
+      document.getElementById("tabHistoryBtn").classList.toggle("active", tab === "history");
+      document.getElementById("tabSyncBtn").classList.toggle("active", tab === "sync");
+      if (tab === "history") renderHistory();
+    }
+
+    function changeLanguage() {
+      currentLang = document.getElementById("langSelect").value;
+      localStorage.setItem(KEYS.lang, currentLang);
+      document.documentElement.lang = currentLang;
+      refreshCategories();
+    }
+
+    function showPhase(phase) {
+      ["setupCard", "passCard", "debateCard", "voteCard", "endCard"].forEach((id) => {
+        document.getElementById(id).style.display = id === `${phase}Card` ? "block" : "none";
+      });
+    }
+
+    function getCleanUrl() {
+      const raw = (document.getElementById("sbUrlInput").value || localStorage.getItem(KEYS.url) || DEFAULT_URL).trim();
+      return raw.replace(/\/+$/, "").replace(/\/rest\/v1$/i, "");
+    }
+    function getPublicKey() { return (document.getElementById("sbKeyInput").value || localStorage.getItem(KEYS.pubKey) || "").trim(); }
+    function getSession() { try { return JSON.parse(localStorage.getItem(KEYS.session) || "null"); } catch { return null; } }
+    function getAuthBearer() { const s = getSession(); return (s && s.access_token) ? s.access_token : getPublicKey(); }
+
+    function getWordPoolForCurrentLang() {
+      const fallback = BUILTIN_WORDS_BY_LANG[currentLang] || BUILTIN_WORDS_BY_LANG.fr;
+      try {
+        const synced = JSON.parse(localStorage.getItem(KEYS.words) || "[]");
+        if (Array.isArray(synced) && synced.length > 0) {
+          const filtered = synced.filter((w) => (w.language || w.lang || "fr").toLowerCase() === currentLang);
+          if (filtered.length > 0) return filtered;
+        }
+      } catch {}
+      return fallback;
+    }
+
+    function refreshCategories() {
+      const pool = getWordPoolForCurrentLang();
+      const cats = [...new Set(pool.map(w => w.category || "Général"))];
+      const sel = document.getElementById("categoryFilter");
+      const prev = sel.value;
+      sel.innerHTML = `<option value="ALL">Toutes (${pool.length})</option>` + cats.map(c => `<option value="${c}">${c}</option>`).join("");
+      if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+      document.getElementById("syncCounter").textContent = `${pool.length} (${currentLang.toUpperCase()})`;
+    }
+
+    function resetUsedPairs() {
+      usedPairKeys.clear();
+      document.getElementById("roundInfo").textContent = "Anti-doublon réinitialisé.";
+    }
+
+    function downloadWordLibrary() {
+      const allPacks = Object.values(BUILTIN_WORDS_BY_LANG).flat();
+      let synced = [];
+      try { synced = JSON.parse(localStorage.getItem(KEYS.words) || "[]"); } catch {}
+      const blob = new Blob([JSON.stringify({ words: synced.length ? synced : allPacks }, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = "faux-role-bibliotheque.json"; a.click();
+      URL.revokeObjectURL(url);
+      document.getElementById("libMsg").className = "status-line ok";
+      document.getElementById("libMsg").textContent = "JSON téléchargé.";
+    }
+
+    function importWordLibrary(ev) {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const list = Array.isArray(parsed) ? parsed : (parsed.words || []);
+          const valid = list.filter(w => w && w.initie_word && w.infiltre_word);
+          if (!valid.length) throw new Error("Vide");
+          localStorage.setItem(KEYS.words, JSON.stringify(valid));
+          refreshCategories();
+          document.getElementById("libMsg").className = "status-line ok";
+          document.getElementById("libMsg").textContent = `${valid.length} paires importées.`;
+        } catch {
+          document.getElementById("libMsg").className = "status-line err";
+          document.getElementById("libMsg").textContent = "JSON invalide.";
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function stripAccents(str) { return (str || "").normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+    function normalizeChainWord(str, strict = false) {
+      const base = (str || "").trim().toLowerCase();
+      const clean = strict ? base : stripAccents(base);
+      return clean.replace(/[-\s]+/g, " ").replace(/[^a-z0-9àâäéèêëîïôöùûüçñ\s]/gi, "").trim();
+    }
+    function normalizeGuess(str) { return stripAccents((str || "").toLowerCase()).replace(/[^a-z0-9]/g, ""); }
+
+    function pickDare(family = "party") {
+      const intensity = document.getElementById("dareIntensity")?.value || "party";
+      const bank = DARES[family] || DARES.party;
+      const list = bank[intensity] || bank.party || DARES.party.party;
+      return list[Math.floor(Math.random() * list.length)];
+    }
+    function drawDebateDare() { document.getElementById("debateDareText").textContent = pickDare("speech"); }
+    function drawNewDare() { document.getElementById("dareText").textContent = pickDare("party"); }
+    function skipDare(targetId) { document.getElementById(targetId).textContent = "Défi passé."; }
+
+    function startTurnByTurnSetup() {
+      stopTimer();
+      const total = Math.max(3, Math.min(12, parseInt(document.getElementById("playerCount").value, 10) || 4));
+      let ghosts = Math.max(0, Math.min(2, parseInt(document.getElementById("ghostCount").value, 10) || 0));
+      let impostors = Math.max(1, Math.min(4, parseInt(document.getElementById("impostorCount").value, 10) || 1));
+      if (ghosts + impostors >= total) {
+        ghosts = Math.max(0, Math.min(ghosts, total - 2));
+        impostors = Math.max(1, Math.min(impostors, total - ghosts - 1));
+      }
+
+      const cat = document.getElementById("categoryFilter").value;
+      const pool = getWordPoolForCurrentLang().filter(w => cat === "ALL" || w.category === cat);
+      const list = pool.length ? pool : (BUILTIN_WORDS_BY_LANG[currentLang] || BUILTIN_WORDS_BY_LANG.fr);
+      let candidates = list.filter(w => !usedPairKeys.has(`${w.initie_word}|${w.infiltre_word}`));
+      if (!candidates.length) { usedPairKeys.clear(); candidates = list; }
+      const pair = candidates[Math.floor(Math.random() * candidates.length)];
+      usedPairKeys.add(`${pair.initie_word}|${pair.infiltre_word}`);
+
+      const rolesPool = [];
+      for (let i = 0; i < impostors; i++) rolesPool.push("infiltre");
+      for (let i = 0; i < ghosts; i++) rolesPool.push("fantome");
+      while (rolesPool.length < total) rolesPool.push("initie");
+      const shuffledRoles = shuffle(rolesPool);
+
+      const players = Array.from({ length: total }, (_, i) => ({
+        id: i, name: savedNames[i] || `Joueur ${i + 1}`, role: shuffledRoles[i], alive: true
+      }));
+
+      roundState = {
+        total, impostors, ghosts,
+        ghostMode: document.getElementById("ghostMode").value,
+        pair, players, index: 0, revealed: false, roundNum: 1,
+        turnSeconds: parseInt(document.getElementById("turnSeconds").value, 10) || 15,
+        speakerOrder: [], speakerIdx: 0, recorded: false
+      };
+
+      showPhase("pass");
+      renderPassTurn();
+    }
+
+    function renderPassTurn() {
+      const p = roundState.players[roundState.index];
+      document.getElementById("passStepTitle").textContent = `Joueur ${roundState.index + 1}`;
+      document.getElementById("playerProgress").textContent = `${roundState.index + 1} / ${roundState.total}`;
+      document.getElementById("passNameInput").value = p.name;
+      document.getElementById("wordHiddenNotice").style.display = roundState.revealed ? "none" : "block";
+      document.getElementById("revealedArea").style.display = roundState.revealed ? "block" : "none";
+
+      if (roundState.revealed) {
+        const badge = document.getElementById("roleBadge");
+        const wordEl = document.getElementById("secretWordDisplay");
+        const hintEl = document.getElementById("roleHintDisplay");
+        if (p.role === "infiltre") {
+          badge.textContent = "🕵️ INFILTRÉ"; badge.style.color = "var(--danger)";
+          wordEl.textContent = roundState.pair.infiltre_word; wordEl.style.color = "var(--danger)";
+          hintEl.textContent = "Reste discret et fais croire à ton mot.";
+        } else if (p.role === "fantome") {
+          badge.textContent = "👻 FANTÔME"; badge.style.color = "var(--ghost)";
+          if (roundState.ghostMode === "hint") {
+            wordEl.textContent = `Indice : ${roundState.pair.category || "Général"}`;
+            hintEl.textContent = "Si tu es éliminé, devine le mot exact des Initiés.";
+          } else {
+            wordEl.textContent = "AUCUN MOT";
+            hintEl.textContent = "Écoute bien. Si tu es éliminé, devine le mot des Initiés pour voler la victoire.";
+          }
+          wordEl.style.color = "var(--ghost)";
+        } else {
+          badge.textContent = "✅ INITIÉ"; badge.style.color = "var(--success)";
+          wordEl.textContent = roundState.pair.initie_word; wordEl.style.color = "var(--accent)";
+          hintEl.textContent = "Donne un indice subtil sans dévoiler le mot exact.";
+        }
+      }
+      document.getElementById("nextPlayerBtn").textContent =
+        roundState.index + 1 >= roundState.total ? "Tour d'indices (15s) →" : "Joueur suivant →";
+    }
+
+    function revealCurrentWord() {
+      if (!roundState) return;
+      const typed = document.getElementById("passNameInput").value.trim() || `Joueur ${roundState.index + 1}`;
+      roundState.players[roundState.index].name = typed;
+      savedNames[roundState.index] = typed;
+      localStorage.setItem(KEYS.names, JSON.stringify(savedNames));
+      roundState.revealed = true;
+      playRevealSound();
+      renderPassTurn();
+    }
+
+    function nextPlayer() {
+      if (!roundState) return;
+      const typed = document.getElementById("passNameInput").value.trim();
+      if (typed) {
+        roundState.players[roundState.index].name = typed;
+        savedNames[roundState.index] = typed;
+        localStorage.setItem(KEYS.names, JSON.stringify(savedNames));
+      }
+      if (roundState.index + 1 < roundState.total) {
+        roundState.index++; roundState.revealed = false; renderPassTurn();
+      } else {
+        startSpeakerRound();
+      }
+    }
+
+    function startSpeakerRound() {
+      const alive = roundState.players.filter(p => p.alive);
+      let order = shuffle(alive);
+      if (roundState.roundNum === 1 && order.length > 1 && order[0].role === "fantome") {
+        const idx = order.findIndex(p => p.role !== "fantome");
+        if (idx > 0) [order[0], order[idx]] = [order[idx], order[0]];
+      }
+      roundState.speakerOrder = order;
+      roundState.speakerIdx = 0;
+      document.getElementById("roundNumberLabel").textContent = `Tour ${roundState.roundNum}`;
+      drawDebateDare();
+      renderSpeakerTurn();
+      showPhase("debate");
+    }
+
+    function renderSpeakerTurn() {
+      stopTimer();
+      const order = roundState.speakerOrder;
+      const p = order[roundState.speakerIdx];
+      document.getElementById("speakerProgress").textContent = `${roundState.speakerIdx + 1} / ${order.length}`;
+      document.getElementById("activeSpeakerName").textContent = p ? p.name : "—";
+      timerRemaining = roundState.turnSeconds;
+      document.getElementById("timerToggleBtn").textContent = "▶ Lancer";
+      updateTimerDisplay();
+    }
+
+    function updateTimerDisplay() {
+      const m = String(Math.floor(timerRemaining / 60)).padStart(2, "0");
+      const s = String(timerRemaining % 60).padStart(2, "0");
+      const el = document.getElementById("timerDisplay");
+      el.textContent = `${m}:${s}`;
+      el.classList.toggle("urgent", timerRemaining <= 5);
+    }
+
+    function toggleTimer() {
+      const btn = document.getElementById("timerToggleBtn");
+      if (timerInterval) { stopTimer(); btn.textContent = "▶ Reprendre"; return; }
+      btn.textContent = "⏸ Pause";
+      timerInterval = setInterval(() => {
+        if (timerRemaining > 1) { timerRemaining--; updateTimerDisplay(); }
+        else { timerRemaining = 0; updateTimerDisplay(); stopTimer(); playTimeoutSound(); btn.textContent = "Fin"; }
+      }, 1000);
+    }
+    function stopTimer() { if (timerInterval) { clearInterval(timerInterval); timerInterval = null; } }
+
+    function nextSpeakerTurn() {
+      stopTimer();
+      if (roundState.speakerIdx + 1 < roundState.speakerOrder.length) { roundState.speakerIdx++; renderSpeakerTurn(); }
+      else { goToVote(); }
+    }
+
+    function goToVote() {
+      stopTimer();
+      document.getElementById("eliminationFeedback").style.display = "none";
+      document.getElementById("ghostGuessBox").style.display = "none";
+      document.getElementById("continueAfterElimBtn").style.display = "none";
+      renderVoteGrid();
+      showPhase("vote");
+    }
+
+    function renderVoteGrid() {
+      document.getElementById("voteGrid").innerHTML = roundState.players.map(p => {
+        if (!p.alive) {
+          const label = p.role === "infiltre" ? "🕵️ Infiltré" : p.role === "fantome" ? "👻 Fantôme" : "✅ Initié";
+          const cls = p.role === "infiltre" ? "badge-infiltre" : p.role === "fantome" ? "badge-fantome" : "badge-initie";
+          return `<div class="player-tile dead"><div>${p.name}</div><span class="badge ${cls}">${label}</span></div>`;
+        }
+        return `<button type="button" class="player-tile" onclick="eliminatePlayer(${p.id})">${p.name}<div class="muted" style="font-size:0.75rem;margin-top:4px;">Éliminer</div></button>`;
+      }).join("");
+    }
+
+    function eliminatePlayer(id) {
+      const p = roundState.players.find(x => x.id === id);
+      if (!p || !p.alive) return;
+      p.alive = false;
+      renderVoteGrid();
+
+      const fb = document.getElementById("eliminationFeedback");
+      const title = document.getElementById("elimTitle");
+      const badge = document.getElementById("elimRoleBadge");
+      const ghostBox = document.getElementById("ghostGuessBox");
+      const contBtn = document.getElementById("continueAfterElimBtn");
+
+      fb.style.display = "block";
+      title.textContent = `${p.name} éliminé(e)`;
+      drawNewDare();
+
+      if (p.role === "fantome") {
+        playGhostUnmaskedSound();
+        badge.innerHTML = `<span class="badge badge-fantome" style="font-size:0.95rem;">👻 FANTÔME DÉMASQUÉ</span>`;
+        ghostBox.style.display = "block";
+        contBtn.style.display = "none";
+        document.getElementById("ghostGuessInput").value = "";
+        return;
+      }
+
+      playRevealSound();
+      badge.innerHTML = p.role === "infiltre"
+        ? `<span class="badge badge-infiltre" style="font-size:0.95rem;">🕵️ INFILTRÉ</span>`
+        : `<span class="badge badge-initie" style="font-size:0.95rem;">✅ INITIÉ</span>`;
+      ghostBox.style.display = "none";
+
+      const result = checkVictory();
+      if (result) setTimeout(() => showEndScreen(result.winner, result.reason, result.camp), 900);
+      else contBtn.style.display = "block";
+    }
+
+    function submitGhostGuess() {
+      const raw = document.getElementById("ghostGuessInput").value.trim();
+      if (raw && normalizeGuess(raw) === normalizeGuess(roundState.pair.initie_word)) {
+        showEndScreen("👻 VICTOIRE DU FANTÔME !", `Mot deviné : « ${roundState.pair.initie_word} »`, "fantome");
+        return;
+      }
+      document.getElementById("ghostGuessBox").style.display = "none";
+      document.getElementById("elimRoleBadge").innerHTML += `<div class="muted" style="margin-top:6px;">✕ « ${raw || "—"} »</div>`;
+      const result = checkVictory();
+      if (result) setTimeout(() => showEndScreen(result.winner, result.reason, result.camp), 900);
+      else document.getElementById("continueAfterElimBtn").style.display = "block";
+    }
+
+    function checkVictory() {
+      const alive = roundState.players.filter(p => p.alive);
+      const aliveImp = alive.filter(p => p.role === "infiltre").length;
+      const aliveGhost = alive.filter(p => p.role === "fantome").length;
+      const aliveInit = alive.filter(p => p.role === "initie").length;
+      if (aliveImp === 0 && aliveGhost === 0) return { camp: "initie", winner: "✅ VICTOIRE DES INITIÉS !", reason: "Tous les Infiltrés et Fantômes ont été démasqués." };
+      if (aliveImp >= aliveInit && aliveImp > 0) return { camp: "infiltre", winner: "🕵️ VICTOIRE DES INFILTRÉS !", reason: "Les Infiltrés égalent ou dépassent les Initiés." };
+      return null;
+    }
+
+    function continueRound() { roundState.roundNum++; startSpeakerRound(); }
+
+    function showEndScreen(title, reason, winningCamp) {
+      stopTimer();
+      playVictorySound();
+      document.getElementById("winnerBanner").textContent = title;
+      document.getElementById("winnerSubtitle").textContent = reason;
+      document.getElementById("revealInitieWord").textContent = roundState.pair.initie_word;
+      document.getElementById("revealInfiltreWord").textContent = roundState.pair.infiltre_word;
+      document.getElementById("endDareText").textContent = pickDare("party");
+      document.getElementById("copyMsg").textContent = "";
+
+      document.getElementById("finalRolesList").innerHTML = roundState.players.map(p => {
+        const cls = p.role === "infiltre" ? "badge-infiltre" : p.role === "fantome" ? "badge-fantome" : "badge-initie";
+        const label = p.role === "infiltre" ? "🕵️ Infiltré" : p.role === "fantome" ? "👻 Fantôme" : "✅ Initié";
+        return `<div class="summary-row"><span>${p.name}</span><span class="badge ${cls}">${label}</span></div>`;
+      }).join("");
+
+      if (!roundState.recorded) { roundState.recorded = true; recordMatchHistory(title, winningCamp, roundState.players, roundState.total, `${roundState.pair.initie_word} / ${roundState.pair.infiltre_word}`); }
+      showPhase("end");
+    }
+
+    function copyRecapWhatsapp() {
+      if (!roundState) return;
+      const lines = [
+        `🎭 FAUX RÔLE — ${document.getElementById("winnerBanner").textContent}`,
+        `Mots : ${roundState.pair.initie_word} / ${roundState.pair.infiltre_word}`,
+        ...roundState.players.map(p => `• ${p.name} (${p.role})`)
+      ];
+      navigator.clipboard?.writeText(lines.join("\n")).then(() => {
+        document.getElementById("copyMsg").textContent = "Récap copié pour WhatsApp !";
+      }).catch(() => {});
+    }
+
+    function backToSetup() { stopTimer(); showPhase("setup"); }
+
+    // MODE À DISTANCE (CHAÎNE DE MOTS VIA SUPABASE)
+    function sbHeaders() {
+      const key = getPublicKey();
+      return { apikey: key, Authorization: `Bearer ${getAuthBearer()}`, "Content-Type": "application/json", Prefer: "return=representation" };
+    }
+    function genCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let s = "";
+      for (let i = 0; i < 6; i++) s += chars[Math.floor(Math.random() * chars.length)];
+      return s;
+    }
+
+    async function createRemoteRoom() {
+      const name = document.getElementById("remotePlayerName").value.trim() || "Hôte";
+      const accentMode = document.getElementById("remoteAccentMode").value;
+      const key = getPublicKey();
+      const msg = document.getElementById("remoteMsg");
+      if (!key) { msg.className = "status-line err"; msg.textContent = "Configure Supabase dans l'onglet Synchro."; return; }
+      const code = genCode();
+      const starter = STARTER_WORDS[currentLang] || "AVION";
+      try {
+        const res = await fetch(`${getCleanUrl()}/rest/v1/rooms`, {
+          method: "POST", headers: sbHeaders(),
+          body: JSON.stringify({ code, language: currentLang, accent_mode: accentMode, current_word: starter, combo: 0, status: "active" })
+        });
+        const rows = await res.json();
+        if (!res.ok || !rows[0]) { msg.className = "status-line err"; msg.textContent = "Erreur création salon (vérifie le SQL)."; return; }
+        activeRoom = rows[0];
+        await fetch(`${getCleanUrl()}/rest/v1/room_players`, {
+          method: "POST", headers: sbHeaders(),
+          body: JSON.stringify({ room_id: activeRoom.id, player_name: name, lives: 3, score: 0 })
+        });
+        msg.className = "status-line ok"; msg.textContent = `Salon ${code} créé !`;
+        startRemotePolling();
+      } catch (e) { msg.className = "status-line err"; msg.textContent = e.message; }
+    }
+
+    async function joinRemoteRoom() {
+      const name = document.getElementById("remotePlayerName").value.trim() || "Joueur";
+      const code = document.getElementById("remoteCodeInput").value.trim().toUpperCase();
+      const key = getPublicKey();
+      const msg = document.getElementById("remoteMsg");
+      if (!key || !code) { msg.className = "status-line err"; msg.textContent = "Clé ou code manquant."; return; }
+      try {
+        const res = await fetch(`${getCleanUrl()}/rest/v1/rooms?code=eq.${encodeURIComponent(code)}&limit=1`, { headers: sbHeaders() });
+        const rows = await res.json();
+        if (!rows || !rows[0]) { msg.className = "status-line err"; msg.textContent = "Salon introuvable."; return; }
+        activeRoom = rows[0];
+        await fetch(`${getCleanUrl()}/rest/v1/room_players`, {
+          method: "POST", headers: sbHeaders(),
+          body: JSON.stringify({ room_id: activeRoom.id, player_name: name, lives: 3, score: 0 })
+        });
+        msg.className = "status-line ok"; msg.textContent = `Connecté au salon ${code}.`;
+        startRemotePolling();
+      } catch (e) { msg.className = "status-line err"; msg.textContent = e.message; }
+    }
+
+    function startRemotePolling() {
+      if (remotePollTimer) clearInterval(remotePollTimer);
+      refreshRemoteRoom();
+      remotePollTimer = setInterval(refreshRemoteRoom, 2500);
+    }
+
+    async function refreshRemoteRoom() {
+      if (!activeRoom) return;
+      try {
+        const [rRes, pRes, mRes] = await Promise.all([
+          fetch(`${getCleanUrl()}/rest/v1/rooms?id=eq.${activeRoom.id}&limit=1`, { headers: sbHeaders() }),
+          fetch(`${getCleanUrl()}/rest/v1/room_players?room_id=eq.${activeRoom.id}&order=created_at.asc`, { headers: sbHeaders() }),
+          fetch(`${getCleanUrl()}/rest/v1/chain_moves?room_id=eq.${activeRoom.id}&order=created_at.desc&limit=20`, { headers: sbHeaders() })
+        ]);
+        const rRows = await rRes.json();
+        if (rRows && rRows[0]) activeRoom = rRows[0];
+        remotePlayers = await pRes.json();
+        remoteMoves = await mRes.json();
+        renderRemoteUI();
+      } catch {}
+    }
+
+    function expectedLetter(word, strict) {
+      const n = normalizeChainWord(word, strict).replace(/[^a-zàâäéèêëîïôöùûüçñ]/gi, "");
+      return n ? n[n.length - 1] : "";
+    }
+
+    function renderRemoteUI() {
+      if (!activeRoom) return;
+      document.getElementById("remoteRoomCard").style.display = "block";
+      document.getElementById("remoteActiveCode").textContent = activeRoom.code;
+      document.getElementById("remoteLastWord").textContent = activeRoom.current_word || "—";
+      const strict = activeRoom.accent_mode === "strict";
+      const exp = expectedLetter(activeRoom.current_word, strict);
+      document.getElementById("remoteTargetLetter").textContent = `Lettre attendue : ${exp ? exp.toUpperCase() : "—"}`;
+      document.getElementById("remoteComboInfo").textContent = `Combo : ${activeRoom.combo || 0} (défi bonus tous les 5)`;
+
+      document.getElementById("remotePlayersList").innerHTML = (remotePlayers || []).map(p =>
+        `<div class="summary-row"><span>${p.player_name}</span><span>${"❤️".repeat(Math.max(0, p.lives))} (${p.score} pts)</span></div>`
+      ).join("");
+
+      document.getElementById("remoteChainLog").innerHTML = (remoteMoves || []).map(m =>
+        `<div class="summary-row"><span><strong>${m.player_name}</strong> : ${m.word}</span><span class="muted">${m.valid ? "✓" : "✕"}</span></div>`
+      ).join("");
+    }
+
+    async function submitChainWord() {
+      if (!activeRoom) return;
+      const name = document.getElementById("remotePlayerName").value.trim() || "Joueur";
+      const rawWord = document.getElementById("remoteWordInput").value.trim();
+      const moveMsg = document.getElementById("remoteMoveMsg");
+      if (!rawWord) return;
+
+      const strict = activeRoom.accent_mode === "strict";
+      const normWord = normalizeChainWord(rawWord, strict);
+      const firstChar = normWord.replace(/[^a-zàâäéèêëîïôöùûüçñ]/gi, "")[0] || "";
+      const exp = expectedLetter(activeRoom.current_word, strict);
+      const alreadyUsed = (remoteMoves || []).some(m => normalizeChainWord(m.word, strict) === normWord);
+
+      const isValid = Boolean(normWord && firstChar === exp && !alreadyUsed);
+      const me = (remotePlayers || []).find(p => p.player_name === name);
+
+      await fetch(`${getCleanUrl()}/rest/v1/chain_moves`, {
+        method: "POST", headers: sbHeaders(),
+        body: JSON.stringify({ room_id: activeRoom.id, player_name: name, word: rawWord, valid: isValid })
+      });
+
+      if (isValid) {
+        const nextCombo = (activeRoom.combo || 0) + 1;
+        await fetch(`${getCleanUrl()}/rest/v1/rooms?id=eq.${activeRoom.id}`, {
+          method: "PATCH", headers: sbHeaders(),
+          body: JSON.stringify({ current_word: rawWord.toUpperCase(), combo: nextCombo })
+        });
+        if (me) {
+          await fetch(`${getCleanUrl()}/rest/v1/room_players?id=eq.${me.id}`, {
+            method: "PATCH", headers: sbHeaders(),
+            body: JSON.stringify({ score: (me.score || 0) + 1 })
+          });
+        }
+        moveMsg.className = "status-line ok";
+        moveMsg.textContent = `Validé ! Combo ${nextCombo}.`;
+        if (nextCombo > 0 && nextCombo % 5 === 0) {
+          document.getElementById("remoteDareBox").style.display = "block";
+          document.getElementById("remoteDareText").textContent = `Combo 5 ! Défi pour l'adversaire : ${pickDare("party")}`;
+        }
+      } else {
+        const newLives = me ? Math.max(0, (me.lives || 3) - 1) : 0;
+        if (me) {
+          await fetch(`${getCleanUrl()}/rest/v1/room_players?id=eq.${me.id}`, {
+            method: "PATCH", headers: sbHeaders(),
+            body: JSON.stringify({ lives: newLives })
+          });
+        }
+        await fetch(`${getCleanUrl()}/rest/v1/rooms?id=eq.${activeRoom.id}`, {
+          method: "PATCH", headers: sbHeaders(),
+          body: JSON.stringify({ combo: 0 })
+        });
+        moveMsg.className = "status-line err";
+        moveMsg.textContent = alreadyUsed ? "Mot déjà joué !" : `Mauvaise lettre (attendu : ${exp.toUpperCase()}). -1 vie.`;
+        if (newLives === 0) {
+          document.getElementById("remoteDareBox").style.display = "block";
+          document.getElementById("remoteDareText").textContent = `3e vie perdue ! Défi : ${pickDare("party")}`;
+        }
+      }
+
+      document.getElementById("remoteWordInput").value = "";
+      refreshRemoteRoom();
+    }
+
+    // HISTORIQUE
+    function recordMatchHistory(winnerTitle, winningCamp, players, total, wordsLabel) {
+      let hist = { players: {}, matches: [] };
+      try { hist = JSON.parse(localStorage.getItem(KEYS.history) || '{"players":{},"matches":[]}'); } catch {}
+      players.forEach(p => {
+        if (!hist.players[p.name]) hist.players[p.name] = { games: 0, wins: 0 };
+        hist.players[p.name].games += 1;
+        if (p.role === winningCamp) hist.players[p.name].wins += 1;
+      });
+      hist.matches.unshift({ date: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }), winner: winnerTitle, words: wordsLabel, count: total });
+      hist.matches = hist.matches.slice(0, 15);
+      localStorage.setItem(KEYS.history, JSON.stringify(hist));
+    }
+    function renderHistory() {
+      let hist = { players: {}, matches: [] };
+      try { hist = JSON.parse(localStorage.getItem(KEYS.history) || '{"players":{},"matches":[]}'); } catch {}
+      const entries = Object.entries(hist.players).sort((a, b) => b[1].wins - a[1].wins || b[1].games - a[1].games);
+      document.getElementById("leaderboardList").innerHTML = entries.length
+        ? entries.map(([name, st]) => `<div class="summary-row"><span>${name}</span><span>${st.wins}V / ${st.games}P</span></div>`).join("")
+        : "Aucune manche enregistrée.";
+      document.getElementById("matchHistoryList").innerHTML = hist.matches.length
+        ? hist.matches.map(m => `<div class="summary-row"><div><div>${m.winner}</div><div class="muted">${m.words} (${m.count} joueurs)</div></div><span class="muted">${m.date}</span></div>`).join("")
+        : "Aucune manche enregistrée.";
+    }
+    function clearHistory() { localStorage.removeItem(KEYS.history); renderHistory(); }
+
+    // SUPABASE & INIT
+    function saveSupabaseConfig() {
+      const url = getCleanUrl(); const key = getPublicKey();
+      const alertEl = document.getElementById("secretAlert"); const msgEl = document.getElementById("configMsg");
+      if (key.startsWith("sb_secret_")) { alertEl.style.display = "block"; msgEl.className = "status-line err"; msgEl.textContent = "Clé secrète interdite."; return; }
+      alertEl.style.display = "none";
+      localStorage.setItem(KEYS.url, url); localStorage.setItem(KEYS.pubKey, key);
+      msgEl.className = "status-line ok"; msgEl.textContent = "Enregistré.";
+    }
+    function renderSessionStatus() {
+      const s = getSession();
+      document.getElementById("sessionBanner").innerHTML = (s && s.user) ? `<span class="ok">● ${s.user.email}</span>` : "Déconnecté";
+    }
+    async function loginEmail() {
+      const email = document.getElementById("loginEmail").value.trim(); const password = document.getElementById("loginPassword").value;
+      const key = getPublicKey(); const msgEl = document.getElementById("authMsg");
+      try {
+        const res = await fetch(`${getCleanUrl()}/auth/v1/token?grant_type=password`, { method: "POST", headers: { apikey: key, "Content-Type": "application/json" }, body: JSON.stringify({ email, password }) });
+        const data = await res.json();
+        if (!res.ok) { msgEl.className = "status-line err"; msgEl.textContent = data.msg || "Échec"; return; }
+        localStorage.setItem(KEYS.session, JSON.stringify(data)); renderSessionStatus(); msgEl.className = "status-line ok"; msgEl.textContent = "Connecté.";
+      } catch (e) { msgEl.className = "status-line err"; msgEl.textContent = e.message; }
+    }
+    function logoutEmail() { localStorage.removeItem(KEYS.session); renderSessionStatus(); }
+    async function syncWordsFromSupabase() {
+      const key = getPublicKey(); const msgEl = document.getElementById("syncMsg");
+      try {
+        const res = await fetch(`${getCleanUrl()}/rest/v1/word_pairs?select=*&status=eq.approved`, { headers: { apikey: key, Authorization: `Bearer ${getAuthBearer()}` } });
+        const rows = await res.json();
+        if (!res.ok) { msgEl.className = "status-line err"; msgEl.textContent = `HTTP ${res.status}`; return; }
+        if (document.getElementById("optOffline").checked) localStorage.setItem(KEYS.words, JSON.stringify(rows));
+        refreshCategories(); msgEl.className = "status-line ok"; msgEl.textContent = `${rows.length} paires.`;
+      } catch (e) { msgEl.className = "status-line err"; msgEl.textContent = e.message; }
+    }
+    function makeNormalizedKey(a, b) {
+      const f = (x) => stripAccents(x).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+      return [f(a), f(b)].sort().join("--");
+    }
+    async function proposeWordPair() {
+      const initie = document.getElementById("propInitie").value.trim();
+      const infiltre = document.getElementById("propInfiltre").value.trim();
+      const category = document.getElementById("propCategory").value;
+      const language = document.getElementById("propLang").value;
+      const key = getPublicKey(); const msgEl = document.getElementById("propMsg");
+      if (!initie || !infiltre || !key) { msgEl.className = "status-line err"; msgEl.textContent = "Champs ou clé manquants."; return; }
+      const sess = getSession();
+      try {
+        const res = await fetch(`${getCleanUrl()}/rest/v1/word_pairs`, {
+          method: "POST", headers: sbHeaders(),
+          body: JSON.stringify({ initie_word: initie, infiltre_word: infiltre, category, language, normalized_key: makeNormalizedKey(initie, infiltre), status: "pending", submitted_by_email: document.getElementById("optEmailAttach").checked && sess?.user?.email ? sess.user.email : null })
+        });
+        if (!res.ok) { msgEl.className = "status-line err"; msgEl.textContent = `HTTP ${res.status}`; return; }
+        document.getElementById("propInitie").value = ""; document.getElementById("propInfiltre").value = "";
+        msgEl.className = "status-line ok"; msgEl.textContent = "Envoyé !";
+      } catch (e) { msgEl.className = "status-line err"; msgEl.textContent = e.message; }
+    }
+    async function runDiagnostic() {
+      const out = document.getElementById("diagOutput"); const url = getCleanUrl(); const key = getPublicKey();
+      if (!key) { out.textContent = "Clé manquante."; return; }
+      const lines = [];
+      for (const ep of ["/rest/v1/word_pairs?select=*&limit=1", "/rest/v1/rooms?select=*&limit=1"]) {
+        try { const r = await fetch(`${url}${ep}`, { headers: sbHeaders() }); lines.push(`${ep} -> ${r.status}`); } catch (e) { lines.push(`${ep} -> ${e.message}`); }
+      }
+      out.textContent = lines.join("\n");
+    }
+    function copyDiagnostic() { navigator.clipboard?.writeText(document.getElementById("diagOutput").textContent).catch(() => {}); }
+    function savePrivacyOpts() { localStorage.setItem(KEYS.opts, JSON.stringify({ offline: document.getElementById("optOffline").checked, emailAttach: document.getElementById("optEmailAttach").checked })); }
+    function resetLocalData() { if (confirm("Réinitialiser ?")) { Object.values(KEYS).forEach(k => localStorage.removeItem(k)); location.reload(); } }
+
+    // Init
+    setTheme(localStorage.getItem(KEYS.theme) || "dark");
+    document.getElementById("soundBtn").textContent = soundEnabled ? "🔊" : "🔇";
+    document.getElementById("langSelect").value = currentLang;
+    document.getElementById("sbUrlInput").value = localStorage.getItem(KEYS.url) || DEFAULT_URL;
+    document.getElementById("sbKeyInput").value = localStorage.getItem(KEYS.pubKey) || "";
+    try { savedNames = JSON.parse(localStorage.getItem(KEYS.names) || "[]"); } catch {}
+    renderSessionStatus();
+    refreshCategories();
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
+    window.addEventListener("pointerdown", playIntroSound, { once: true });
+    playIntroSound();
+  </script>
+</body>
+</html>
