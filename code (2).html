@@ -1,0 +1,1503 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FAUX RÔLE — Application</title>
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="manifest" href="./manifest.json" />
+  <style>
+    :root {
+      --bg: #050811;
+      --surface: #0f172a;
+      --card: #162033;
+      --card-2: #1e293b;
+      --border: #27354f;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #6366f1;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --danger: #f87171;
+      --ghost: #c084fc;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+    body.light {
+      --bg: #eef2f7;
+      --surface: #ffffff;
+      --card: #f8fafc;
+      --card-2: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-2: #4f46e5;
+      --success: #059669;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --ghost: #7e22ce;
+      --shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at top right, rgba(99, 102, 241, 0.14), transparent 36%),
+        radial-gradient(circle at top left, rgba(56, 189, 248, 0.12), transparent 32%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    body.light .topbar { background: rgba(255, 255, 255, 0.92); }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      font-size: 1rem;
+    }
+    .app-wrap {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 16px 14px 64px;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px;
+      border-radius: 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 10px;
+      border-radius: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    h2, h3 { margin: 0 0 10px 0; }
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+      outline: none;
+    }
+    input:focus, select:focus {
+      border-color: var(--accent);
+    }
+    .btn {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      border: none;
+    }
+    .btn-warn {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #fff;
+      border: none;
+    }
+    .btn-ghost {
+      background: linear-gradient(135deg, #a855f7, #7e22ce);
+      color: #fff;
+      border: none;
+    }
+    .btn-sm {
+      width: auto;
+      padding: 7px 10px;
+      font-size: 0.82rem;
+      border-radius: 10px;
+    }
+    .add-player-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .add-player-row input { margin-bottom: 0; }
+    .player-roster {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .roster-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-weight: 700;
+    }
+    .roster-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .roster-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .remove-btn {
+      border: none;
+      background: rgba(248, 113, 113, 0.14);
+      color: var(--danger);
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .role-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+      margin: 14px 0;
+    }
+    .secret-word {
+      font-size: 1.8rem;
+      font-weight: 900;
+      color: var(--accent);
+      margin: 10px 0;
+      letter-spacing: 0.3px;
+    }
+    .timer-display {
+      font-size: 2.7rem;
+      font-weight: 900;
+      text-align: center;
+      letter-spacing: 2px;
+      margin: 8px 0;
+      color: var(--accent);
+    }
+    .timer-display.urgent { color: var(--danger); }
+    .player-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .player-tile {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 10px;
+      text-align: center;
+      cursor: pointer;
+      color: var(--text);
+      font-weight: 800;
+    }
+    .player-tile:hover { border-color: var(--accent); }
+    .player-tile.dead {
+      opacity: 0.5;
+      text-decoration: line-through;
+      cursor: default;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      margin-top: 5px;
+    }
+    .badge-initie { background: rgba(52, 211, 153, 0.16); color: var(--success); }
+    .badge-infiltre { background: rgba(248, 113, 113, 0.16); color: var(--danger); }
+    .badge-fantome { background: rgba(192, 132, 252, 0.2); color: var(--ghost); }
+    .order-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .order-pill {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    .order-pill.first {
+      border-color: var(--warning);
+      color: var(--warning);
+    }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+    .summary-row:last-child { border-bottom: none; }
+    .muted { color: var(--muted); font-size: 0.86rem; }
+    .status-line { font-size: 0.85rem; font-weight: 700; margin-top: 8px; }
+    .ok { color: var(--success); }
+    .err { color: var(--danger); }
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+    }
+    pre.diag {
+      background: #020617;
+      color: #a5f3fc;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">
+      <span>🎭 FAUX RÔLE</span>
+    </div>
+    <div style="display:flex;gap:6px;align-items:center;">
+      <a href="./index.html" class="btn btn-sm" style="text-decoration:none;display:inline-flex;align-items:center;" id="siteLink">Site</a>
+      <button type="button" class="btn btn-sm" id="soundBtn" onclick="toggleSound()" title="Son">🔊</button>
+      <button type="button" class="btn btn-sm" onclick="toggleTheme()" title="Thème">☀️</button>
+      <button type="button" class="btn btn-sm" onclick="openSettings()" title="Paramètres">⚙️</button>
+    </div>
+  </div>
+
+  <div class="app-wrap">
+    <div id="fatalErrorBanner" class="card err" style="display:none;border-color:var(--danger);"></div>
+
+    <div class="tabs">
+      <button type="button" class="tab-btn active" id="tabGameBtn" onclick="switchTab('game')">🎮 Partie</button>
+      <button type="button" class="tab-btn" id="tabSyncBtn" onclick="switchTab('sync')">☁️ Compte & Synchro</button>
+    </div>
+
+    <!-- ONGLET PARTIE -->
+    <div id="viewGame">
+      <!-- PHASE 1 : CONFIGURATION -->
+      <div class="card" id="setupCard">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <h3 id="setupTitle" style="margin:0;">Configuration</h3>
+          <select id="langSelect" style="width:auto;margin:0;padding:6px 10px;font-size:0.84rem;" onchange="changeLanguage()">
+            <option value="fr">🇫🇷 Français</option>
+            <option value="en">🇬🇧 English</option>
+            <option value="es">🇪🇸 Español</option>
+            <option value="pt">🇵🇹 Português</option>
+          </select>
+        </div>
+
+        <label for="newPlayerInput" id="addPlayerLabel">Ajouter les joueurs un par un (3 à 12)</label>
+        <div class="add-player-row">
+          <input id="newPlayerInput" type="text" placeholder="Ex : Moussa" onkeydown="if(event.key==='Enter'){event.preventDefault();addPlayer();}" />
+          <button type="button" class="btn btn-primary btn-sm" style="padding:11px 16px;" onclick="addPlayer()" id="addPlayerBtn">+ Ajouter</button>
+        </div>
+        <div id="playerRoster" class="player-roster"></div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div>
+            <label for="impostorCount" id="impLabel">Infiltrés</label>
+            <input id="impostorCount" type="number" min="1" max="4" value="1" />
+          </div>
+          <div>
+            <label for="ghostCount" id="ghostLabel">Fantômes 👻</label>
+            <input id="ghostCount" type="number" min="0" max="2" value="1" />
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div>
+            <label for="categoryFilter" id="catLabel">Catégorie</label>
+            <select id="categoryFilter"></select>
+          </div>
+          <div>
+            <label for="timerDuration" id="timerLabel">Chrono débat</label>
+            <select id="timerDuration">
+              <option value="60">60 s</option>
+              <option value="90" selected>90 s</option>
+              <option value="120">2 min</option>
+              <option value="180">3 min</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-primary" onclick="startNewRound()" id="startBtn">Démarrer / Distribuer les rôles</button>
+        <div id="roundInfo" class="muted" style="margin-top:10px;"></div>
+      </div>
+
+      <!-- PHASE 2 : DISTRIBUTION SECRÈTE -->
+      <div class="card" id="passCard" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h3 id="currentPlayerTitle" style="margin:0;">Joueur 1</h3>
+          <span class="muted" id="playerProgress">1 / 4</span>
+        </div>
+
+        <div class="role-box">
+          <div id="wordHiddenNotice" class="muted"></div>
+          <div id="revealedArea" style="display:none;">
+            <div id="roleBadge" style="font-weight:900;font-size:1.05rem;"></div>
+            <div class="secret-word" id="secretWordDisplay">—</div>
+            <div class="muted" id="roleHintDisplay"></div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <button type="button" class="btn btn-warn" id="revealBtn" onclick="revealCurrentWord()"></button>
+          <button type="button" class="btn btn-primary" id="nextPlayerBtn" onclick="nextPlayer()"></button>
+        </div>
+      </div>
+
+      <!-- PHASE 3 : DÉBAT & CHRONO -->
+      <div class="card" id="debateCard" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h3 id="debateTitle" style="margin:0;"></h3>
+          <span class="muted" id="aliveSummary"></span>
+        </div>
+
+        <div class="role-box" style="margin:12px 0;">
+          <div class="muted" id="roundNumberLabel"></div>
+          <div class="timer-display" id="timerDisplay">01:30</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px;">
+            <button type="button" class="btn btn-primary btn-sm" style="width:100%;" id="timerToggleBtn" onclick="toggleTimer()"></button>
+            <button type="button" class="btn btn-sm" style="width:100%;" onclick="resetTimer()">↺ Reset</button>
+            <button type="button" class="btn btn-warn btn-sm" style="width:100%;" onclick="goToVote()" id="goVoteBtn"></button>
+          </div>
+        </div>
+
+        <div class="muted" style="font-weight:700;" id="orderLabel"></div>
+        <div id="speakingOrderList" class="order-list"></div>
+      </div>
+
+      <!-- PHASE 4 : VOTE & ÉLIMINATION -->
+      <div class="card" id="voteCard" style="display:none;">
+        <h3 id="voteTitle"></h3>
+        <div class="muted" id="voteHint"></div>
+        <div id="voteGrid" class="player-grid"></div>
+
+        <div id="eliminationFeedback" class="role-box" style="display:none;margin-top:14px;">
+          <div id="elimTitle" style="font-weight:900;font-size:1.12rem;"></div>
+          <div id="elimRoleBadge" style="margin:8px 0;"></div>
+
+          <div id="ghostGuessBox" style="display:none;margin-top:12px;text-align:left;">
+            <label for="ghostGuessInput" id="ghostGuessLabel"></label>
+            <input id="ghostGuessInput" type="text" />
+            <button type="button" class="btn btn-ghost" onclick="submitGhostGuess()" id="ghostGuessBtn"></button>
+          </div>
+
+          <button type="button" class="btn btn-primary" id="continueAfterElimBtn" style="margin-top:12px;display:none;" onclick="continueRound()"></button>
+        </div>
+      </div>
+
+      <!-- PHASE 5 : FIN DE MANCHE -->
+      <div class="card" id="endCard" style="display:none;">
+        <div style="text-align:center;">
+          <div id="winnerBanner" style="font-size:1.35rem;font-weight:900;margin-bottom:6px;"></div>
+          <div id="winnerSubtitle" class="muted" style="margin-bottom:14px;"></div>
+        </div>
+
+        <div class="role-box" style="text-align:left;padding:14px;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+            <span class="muted" id="endInitieLabel"></span>
+            <strong id="revealInitieWord" style="color:var(--success);">—</strong>
+          </div>
+          <div style="display:flex;justify-content:space-between;">
+            <span class="muted" id="endInfiltreLabel"></span>
+            <strong id="revealInfiltreWord" style="color:var(--danger);">—</strong>
+          </div>
+        </div>
+
+        <div id="finalRolesList" style="margin:12px 0;"></div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;">
+          <button type="button" class="btn btn-primary" onclick="startNewRound()" id="replayBtn"></button>
+          <button type="button" class="btn" onclick="backToSetup()" id="configAgainBtn"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ONGLET COMPTE & SYNCHRO -->
+    <div id="viewSync" style="display:none;">
+      <div class="card">
+        <h3>1. Configuration Supabase</h3>
+        <label for="sbUrlInput">URL du projet</label>
+        <input id="sbUrlInput" type="url" placeholder="https://wfqczghfoljahhurvtti.supabase.co" />
+        <label for="sbKeyInput">Clé publique (anon / publishable)</label>
+        <input id="sbKeyInput" type="text" placeholder="sb_publishable_... ou eyJ..." />
+        <div id="secretAlert" class="status-line err" style="display:none;">
+          ⚠️ Clé secrète (sb_secret_) détectée ! Utilisez uniquement la clé publique.
+        </div>
+        <button type="button" class="btn btn-primary" onclick="saveSupabaseConfig()">Enregistrer la config Supabase</button>
+        <div id="configMsg" class="status-line"></div>
+      </div>
+
+      <div class="card">
+        <h3>2. Connexion par email</h3>
+        <div id="sessionBanner" class="muted" style="margin-bottom:10px;">Déconnecté (mode anon)</div>
+        <label for="loginEmail">Email</label>
+        <input id="loginEmail" type="email" placeholder="tagopatrick7@gmail.com" />
+        <label for="loginPassword">Mot de passe</label>
+        <input id="loginPassword" type="password" placeholder="••••••••" />
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <button type="button" class="btn btn-primary" onclick="loginEmail()">Se connecter</button>
+          <button type="button" class="btn" onclick="logoutEmail()">Déconnexion</button>
+        </div>
+        <div id="authMsg" class="status-line"></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <h3 style="margin:0;">3. Synchronisation</h3>
+          <span class="muted" id="syncCounter">0 mot synchro</span>
+        </div>
+        <button type="button" class="btn btn-warn" onclick="syncWordsFromSupabase()">Synchroniser maintenant</button>
+        <div id="syncMsg" class="status-line"></div>
+      </div>
+
+      <div class="card">
+        <h3>4. Proposer une paire de mots</h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div>
+            <label for="propInitie">Mot Initié</label>
+            <input id="propInitie" type="text" placeholder="Immeuble" />
+          </div>
+          <div>
+            <label for="propInfiltre">Mot Infiltré</label>
+            <input id="propInfiltre" type="text" placeholder="Maison" />
+          </div>
+        </div>
+        <label for="propLang">Langue de la paire</label>
+        <select id="propLang">
+          <option value="fr">Français</option>
+          <option value="en">English</option>
+          <option value="es">Español</option>
+          <option value="pt">Português</option>
+        </select>
+        <label for="propCategory">Catégorie</label>
+        <select id="propCategory">
+          <option value="Quotidien">Quotidien</option>
+          <option value="Gastronomie">Gastronomie</option>
+          <option value="Voyage">Voyage</option>
+          <option value="Pop Culture">Pop Culture</option>
+          <option value="Nature">Nature</option>
+        </select>
+        <button type="button" class="btn btn-primary" onclick="proposeWordPair()">Envoyer vers Supabase</button>
+        <div id="propMsg" class="status-line"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE PARAMÈTRES -->
+  <div id="settingsModal" class="modal-backdrop" onclick="if(event.target===this)closeSettings()">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h3 style="margin:0;">⚙️ Paramètres & Confidentialité</h3>
+        <button type="button" class="btn btn-sm" onclick="closeSettings()">✕</button>
+      </div>
+
+      <div class="card" style="padding:14px;">
+        <h3 style="font-size:0.95rem;">Apparence</h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button type="button" class="btn btn-sm" onclick="setTheme('dark')">🌙 Sombre</button>
+          <button type="button" class="btn btn-sm" onclick="setTheme('light')">☀️ Clair</button>
+        </div>
+      </div>
+
+      <div class="card" style="padding:14px;">
+        <h3 style="font-size:0.95rem;">Diagnostic Supabase</h3>
+        <div style="display:flex;gap:8px;margin-bottom:10px;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="runDiagnostic()">Lancer le test de diagnostic</button>
+          <button type="button" class="btn btn-sm" onclick="copyDiagnostic()">Copier</button>
+        </div>
+        <pre class="diag" id="diagOutput">Prêt pour le diagnostic...</pre>
+      </div>
+
+      <div class="card" style="padding:14px;">
+        <h3 style="font-size:0.95rem;">Confidentialité & Stockage</h3>
+        <label style="display:flex;align-items:center;gap:8px;color:var(--text);font-weight:600;margin-bottom:8px;">
+          <input type="checkbox" id="optOffline" checked style="width:auto;margin:0;" onchange="savePrivacyOpts()" />
+          Conserver les mots synchronisés hors-ligne
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;color:var(--text);font-weight:600;margin-bottom:12px;">
+          <input type="checkbox" id="optEmailAttach" checked style="width:auto;margin:0;" onchange="savePrivacyOpts()" />
+          Joindre mon email connecté aux propositions
+        </label>
+        <button type="button" class="btn" style="border-color:var(--danger);color:var(--danger);" onclick="resetLocalData()">
+          Vider le cache & réinitialiser l'appli
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.addEventListener("error", (ev) => {
+      const el = document.getElementById("fatalErrorBanner");
+      if (el) {
+        el.style.display = "block";
+        el.textContent = "Erreur JS : " + (ev.message || "inconnue");
+      }
+    });
+
+    const DEFAULT_URL = "https://wfqczghfoljahhurvtti.supabase.co";
+    const KEYS = {
+      theme: "faux_role_theme",
+      url: "faux_role_sb_url",
+      pubKey: "faux_role_sb_key",
+      session: "faux_role_sb_session",
+      words: "faux_role_synced_words",
+      opts: "faux_role_privacy_opts",
+      names: "faux_role_player_names",
+      lang: "faux_role_lang",
+      sound: "faux_role_sound"
+    };
+
+    // Paires strictement séparées par langue
+    const BUILTIN_WORDS_BY_LANG = {
+      fr: [
+        { category: "Quotidien", initie_word: "Immeuble", infiltre_word: "Maison" },
+        { category: "Gastronomie", initie_word: "Café", infiltre_word: "Thé" },
+        { category: "Voyage", initie_word: "Avion", infiltre_word: "Train" },
+        { category: "Nature", initie_word: "Océan", infiltre_word: "Lac" },
+        { category: "Quotidien", initie_word: "Clé", infiltre_word: "Badge" },
+        { category: "Pop Culture", initie_word: "Cinéma", infiltre_word: "Théâtre" },
+        { category: "Gastronomie", initie_word: "Baguette", infiltre_word: "Croissant" },
+        { category: "Nature", initie_word: "Montagne", infiltre_word: "Colline" }
+      ],
+      en: [
+        { category: "Daily", initie_word: "Apartment", infiltre_word: "House" },
+        { category: "Food", initie_word: "Coffee", infiltre_word: "Tea" },
+        { category: "Travel", initie_word: "Plane", infiltre_word: "Train" },
+        { category: "Nature", initie_word: "Ocean", infiltre_word: "Lake" },
+        { category: "Daily", initie_word: "Key", infiltre_word: "Badge" },
+        { category: "Culture", initie_word: "Cinema", infiltre_word: "Theater" }
+      ],
+      es: [
+        { category: "Diario", initie_word: "Edificio", infiltre_word: "Casa" },
+        { category: "Comida", initie_word: "Café", infiltre_word: "Té" },
+        { category: "Viaje", initie_word: "Avión", infiltre_word: "Tren" },
+        { category: "Naturaleza", initie_word: "Océano", infiltre_word: "Lago" },
+        { category: "Diario", initie_word: "Llave", infiltre_word: "Tarjeta" },
+        { category: "Cultura", initie_word: "Cine", infiltre_word: "Teatro" }
+      ],
+      pt: [
+        { category: "Cotidiano", initie_word: "Prédio", infiltre_word: "Casa" },
+        { category: "Comida", initie_word: "Café", infiltre_word: "Chá" },
+        { category: "Viagem", initie_word: "Avião", infiltre_word: "Trem" },
+        { category: "Natureza", initie_word: "Oceano", infiltre_word: "Lago" },
+        { category: "Cotidiano", initie_word: "Chave", infiltre_word: "Crachá" },
+        { category: "Cultura", initie_word: "Cinema", infiltre_word: "Teatro" }
+      ]
+    };
+
+    const I18N = {
+      fr: {
+        site: "Site", tabGame: "🎮 Partie", tabSync: "☁️ Compte & Synchro",
+        setupTitle: "Configuration", addPlayerLabel: "Ajouter les joueurs un par un (3 à 12)",
+        addBtn: "+ Ajouter", impLabel: "Infiltrés", ghostLabel: "Fantômes 👻",
+        catLabel: "Catégorie", timerLabel: "Chrono débat", startBtn: "Démarrer / Distribuer les rôles",
+        allCats: "Toutes les catégories", hiddenNotice: "Passe l'appareil à ce joueur puis révèle son rôle secret.",
+        revealBtn: "👁️ Révéler", nextBtn: "Joueur suivant →", toDebateBtn: "Lancer le débat →",
+        debateTitle: "🗣️ Débat & Indices", alive: "en vie", round: "Tour", launch: "▶ Lancer",
+        pause: "⏸ Pause", resume: "▶ Reprendre", voteBtn: "🗳️ Voter", orderLabel: "Ordre de parole suggéré :",
+        firstTag: " (commence)", voteTitle: "🗳️ Vote d'élimination", voteHint: "Appuie sur le joueur suspecté pour révéler son rôle.",
+        elimWord: "Éliminer", ghostGuessLabel: "👻 Dernière chance du Fantôme : devine le mot des Initiés !",
+        ghostGuessBtn: "Valider la tentative du Fantôme", contBtn: "Continuer le tour suivant →",
+        endInitie: "Mot des Initiés :", endInfiltre: "Mot des Infiltrés :", replay: "🔄 Rejouer", cfg: "⚙️ Configurer",
+        roleInitie: "✅ INITIÉ", roleInfiltre: "🕵️ INFILTRÉ", roleFantome: "👻 FANTÔME", noWord: "AUCUN MOT",
+        hintInitie: "Donne un indice subtil sans dire le mot exact.",
+        hintInfiltre: "Ton mot est proche. Reste discret et démasque les autres.",
+        hintFantome: "Écoute bien ! Si tu es éliminé, devine le mot des Initiés pour gagner.",
+        winInitie: "✅ VICTOIRE DES INITIÉS !", winInitieR: "Tous les Infiltrés et Fantômes ont été démasqués.",
+        winInfiltre: "🕵️ VICTOIRE DES INFILTRÉS !", winInfiltreR: "Les Infiltrés égalent ou dépassent les Initiés.",
+        winGhost: "👻 VICTOIRE DU FANTÔME !", winGhostR: "Le Fantôme a deviné le mot exact :",
+        minPlayers: "Ajoute au moins 3 joueurs pour démarrer.",
+        namePlaceholder: "Ex : Moussa"
+      },
+      en: {
+        site: "Site", tabGame: "🎮 Game", tabSync: "☁️ Account & Sync",
+        setupTitle: "Setup", addPlayerLabel: "Add players one by one (3 to 12)",
+        addBtn: "+ Add", impLabel: "Impostors", ghostLabel: "Ghosts 👻",
+        catLabel: "Category", timerLabel: "Debate timer", startBtn: "Start / Deal roles",
+        allCats: "All categories", hiddenNotice: "Pass the device to this player then reveal their secret role.",
+        revealBtn: "👁️ Reveal", nextBtn: "Next player →", toDebateBtn: "Start debate →",
+        debateTitle: "🗣️ Debate & Clues", alive: "alive", round: "Round", launch: "▶ Start",
+        pause: "⏸ Pause", resume: "▶ Resume", voteBtn: "🗳️ Vote", orderLabel: "Suggested speaking order:",
+        firstTag: " (starts)", voteTitle: "🗳️ Elimination Vote", voteHint: "Tap the suspected player to reveal their role.",
+        elimWord: "Eliminate", ghostGuessLabel: "👻 Ghost last chance: guess the Citizens' word!",
+        ghostGuessBtn: "Submit Ghost guess", contBtn: "Continue to next round →",
+        endInitie: "Citizens' word:", endInfiltre: "Impostors' word:", replay: "🔄 Play again", cfg: "⚙️ Setup",
+        roleInitie: "✅ CITIZEN", roleInfiltre: "🕵️ IMPOSTOR", roleFantome: "👻 GHOST", noWord: "NO WORD",
+        hintInitie: "Give a subtle clue without saying the exact word.",
+        hintInfiltre: "Your word is close. Blend in and survive.",
+        hintFantome: "Listen closely! If eliminated, guess the Citizens' word to win.",
+        winInitie: "✅ CITIZENS WIN!", winInitieR: "All Impostors and Ghosts were unmasked.",
+        winInfiltre: "🕵️ IMPOSTORS WIN!", winInfiltreR: "Impostors equal or outnumber Citizens.",
+        winGhost: "👻 GHOST WINS!", winGhostR: "The Ghost guessed the exact word:",
+        minPlayers: "Add at least 3 players to start.",
+        namePlaceholder: "Ex: Alex"
+      },
+      es: {
+        site: "Sitio", tabGame: "🎮 Partida", tabSync: "☁️ Cuenta y Sync",
+        setupTitle: "Configuración", addPlayerLabel: "Añade los jugadores uno por uno (3 a 12)",
+        addBtn: "+ Añadir", impLabel: "Infiltrados", ghostLabel: "Fantasmas 👻",
+        catLabel: "Categoría", timerLabel: "Temporizador", startBtn: "Iniciar / Repartir roles",
+        allCats: "Todas las categorías", hiddenNotice: "Pasa el dispositivo a este jugador y revela su rol.",
+        revealBtn: "👁️ Revelar", nextBtn: "Siguiente →", toDebateBtn: "Iniciar debate →",
+        debateTitle: "🗣️ Debate y pistas", alive: "vivos", round: "Ronda", launch: "▶ Iniciar",
+        pause: "⏸ Pausa", resume: "▶ Reanudar", voteBtn: "🗳️ Votar", orderLabel: "Orden sugerido:",
+        firstTag: " (empieza)", voteTitle: "🗳️ Votación", voteHint: "Pulsa al jugador sospechoso para revelar su rol.",
+        elimWord: "Eliminar", ghostGuessLabel: "👻 Última oportunidad del Fantasma: adivina la palabra.",
+        ghostGuessBtn: "Comprobar palabra", contBtn: "Siguiente ronda →",
+        endInitie: "Palabra de Iniciados:", endInfiltre: "Palabra de Infiltrados:", replay: "🔄 Rejugar", cfg: "⚙️ Configurar",
+        roleInitie: "✅ INICIADO", roleInfiltre: "🕵️ INFILTRADO", roleFantome: "👻 FANTASMA", noWord: "SIN PALABRA",
+        hintInitie: "Da una pista sutil sin decir la palabra exacta.",
+        hintInfiltre: "Tu palabra es parecida. Pasa desapercibido.",
+        hintFantome: "Escucha bien: si te eliminan, adivina la palabra para ganar.",
+        winInitie: "✅ ¡GANAN LOS INICIADOS!", winInitieR: "Todos los Infiltrados y Fantasmas fueron descubiertos.",
+        winInfiltre: "🕵️ ¡GANAN LOS INFILTRADOS!", winInfiltreR: "Los Infiltrados igualan o superan a los Iniciados.",
+        winGhost: "👻 ¡GANA EL FANTASMA!", winGhostR: "El Fantasma adivinó la palabra:",
+        minPlayers: "Añade al menos 3 jugadores.",
+        namePlaceholder: "Ej: Carlos"
+      },
+      pt: {
+        site: "Site", tabGame: "🎮 Partida", tabSync: "☁️ Conta e Sync",
+        setupTitle: "Configuração", addPlayerLabel: "Adicione os jogadores um por um (3 a 12)",
+        addBtn: "+ Adicionar", impLabel: "Infiltrados", ghostLabel: "Fantasmas 👻",
+        catLabel: "Categoria", timerLabel: "Cronômetro", startBtn: "Iniciar / Distribuir papéis",
+        allCats: "Todas as categorias", hiddenNotice: "Passe o aparelho para este jogador e revele o papel.",
+        revealBtn: "👁️ Revelar", nextBtn: "Próximo →", toDebateBtn: "Iniciar debate →",
+        debateTitle: "🗣️ Debate e pistas", alive: "vivos", round: "Rodada", launch: "▶ Iniciar",
+        pause: "⏸ Pausa", resume: "▶ Retomar", voteBtn: "🗳️ Votar", orderLabel: "Ordem sugerida:",
+        firstTag: " (começa)", voteTitle: "🗳️ Votação", voteHint: "Toque no jogador suspeito para revelar o papel.",
+        elimWord: "Eliminar", ghostGuessLabel: "👻 Última chance do Fantasma: adivinhe a palavra!",
+        ghostGuessBtn: "Validar palpite", contBtn: "Próxima rodada →",
+        endInitie: "Palavra dos Iniciados:", endInfiltre: "Palavra dos Infiltrados:", replay: "🔄 Jogar de novo", cfg: "⚙️ Configurar",
+        roleInitie: "✅ INICIADO", roleInfiltre: "🕵️ INFILTRADO", roleFantome: "👻 FANTASMA", noWord: "SEM PALAVRA",
+        hintInitie: "Dê uma pista sutil sem falar a palavra exata.",
+        hintInfiltre: "Sua palavra é parecida. Disfarce bem.",
+        hintFantome: "Escute bem: se for eliminado, adivinhe a palavra para vencer.",
+        winInitie: "✅ INICIADOS VENCERAM!", winInitieR: "Todos os Infiltrados e Fantasmas foram descobertos.",
+        winInfiltre: "🕵️ INFILTRADOS VENCERAM!", winInfiltreR: "Infiltrados igualam ou superam os Iniciados.",
+        winGhost: "👻 FANTASMA VENCEU!", winGhostR: "O Fantasma adivinhou a palavra:",
+        minPlayers: "Adicione pelo menos 3 jogadores.",
+        namePlaceholder: "Ex: Lucas"
+      }
+    };
+
+    let currentLang = localStorage.getItem(KEYS.lang) || "fr";
+    let soundEnabled = localStorage.getItem(KEYS.sound) !== "off";
+    let rosterNames = [];
+    let roundState = null;
+    let timerInterval = null;
+    let timerRemaining = 90;
+
+    function t(key) { return (I18N[currentLang] && I18N[currentLang][key]) || I18N.fr[key] || key; }
+
+    function playGhostUnmaskedSound() {
+      if (!soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        const notes = [523.25, 392.0, 311.13, 261.63];
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, now + i * 0.11);
+          gain.gain.setValueAtTime(0.001, now + i * 0.11);
+          gain.gain.exponentialRampToValueAtTime(0.18, now + i * 0.11 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.25);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.11);
+          osc.stop(now + i * 0.11 + 0.28);
+        });
+      } catch {}
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      localStorage.setItem(KEYS.sound, soundEnabled ? "on" : "off");
+      document.getElementById("soundBtn").textContent = soundEnabled ? "🔊" : "🔇";
+    }
+
+    function setTheme(mode) {
+      localStorage.setItem(KEYS.theme, mode);
+      document.body.classList.toggle("light", mode === "light");
+    }
+    function toggleTheme() {
+      setTheme(document.body.classList.contains("light") ? "dark" : "light");
+    }
+
+    function switchTab(tab) {
+      document.getElementById("viewGame").style.display = tab === "game" ? "block" : "none";
+      document.getElementById("viewSync").style.display = tab === "sync" ? "block" : "none";
+      document.getElementById("tabGameBtn").classList.toggle("active", tab === "game");
+      document.getElementById("tabSyncBtn").classList.toggle("active", tab === "sync");
+    }
+
+    function openSettings() { document.getElementById("settingsModal").classList.add("open"); }
+    function closeSettings() { document.getElementById("settingsModal").classList.remove("open"); }
+
+    function applyTranslations() {
+      document.documentElement.lang = currentLang;
+      document.getElementById("siteLink").textContent = t("site");
+      document.getElementById("tabGameBtn").textContent = t("tabGame");
+      document.getElementById("tabSyncBtn").textContent = t("tabSync");
+      document.getElementById("setupTitle").textContent = t("setupTitle");
+      document.getElementById("addPlayerLabel").textContent = t("addPlayerLabel");
+      document.getElementById("newPlayerInput").placeholder = t("namePlaceholder");
+      document.getElementById("addPlayerBtn").textContent = t("addBtn");
+      document.getElementById("impLabel").textContent = t("impLabel");
+      document.getElementById("ghostLabel").textContent = t("ghostLabel");
+      document.getElementById("catLabel").textContent = t("catLabel");
+      document.getElementById("timerLabel").textContent = t("timerLabel");
+      document.getElementById("startBtn").textContent = t("startBtn");
+      document.getElementById("revealBtn").textContent = t("revealBtn");
+      document.getElementById("debateTitle").textContent = t("debateTitle");
+      document.getElementById("goVoteBtn").textContent = t("voteBtn");
+      document.getElementById("orderLabel").textContent = t("orderLabel");
+      document.getElementById("voteTitle").textContent = t("voteTitle");
+      document.getElementById("voteHint").textContent = t("voteHint");
+      document.getElementById("ghostGuessLabel").textContent = t("ghostGuessLabel");
+      document.getElementById("ghostGuessBtn").textContent = t("ghostGuessBtn");
+      document.getElementById("endInitieLabel").textContent = t("endInitie");
+      document.getElementById("endInfiltreLabel").textContent = t("endInfiltre");
+      document.getElementById("replayBtn").textContent = t("replay");
+      document.getElementById("configAgainBtn").textContent = t("cfg");
+      document.getElementById("continueAfterElimBtn").textContent = t("contBtn");
+      document.getElementById("timerToggleBtn").textContent = timerInterval ? t("pause") : t("launch");
+      refreshCategories();
+    }
+
+    function changeLanguage() {
+      currentLang = document.getElementById("langSelect").value;
+      localStorage.setItem(KEYS.lang, currentLang);
+      applyTranslations();
+    }
+
+    function loadRoster() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(KEYS.names) || "[]");
+        rosterNames = Array.isArray(saved) ? saved.filter(Boolean) : [];
+      } catch {
+        rosterNames = [];
+      }
+      renderRoster();
+    }
+
+    function saveRoster() {
+      localStorage.setItem(KEYS.names, JSON.stringify(rosterNames));
+    }
+
+    function addPlayer() {
+      const inp = document.getElementById("newPlayerInput");
+      const name = inp.value.trim();
+      if (!name) return;
+      if (rosterNames.length >= 12) return;
+      rosterNames.push(name);
+      inp.value = "";
+      saveRoster();
+      renderRoster();
+      inp.focus();
+    }
+
+    function removePlayer(idx) {
+      rosterNames.splice(idx, 1);
+      saveRoster();
+      renderRoster();
+    }
+
+    function renderRoster() {
+      const el = document.getElementById("playerRoster");
+      if (rosterNames.length === 0) {
+        el.innerHTML = `<div class="muted" style="text-align:center;padding:8px 0;">—</div>`;
+        return;
+      }
+      el.innerHTML = rosterNames.map((name, i) => `
+        <div class="roster-item">
+          <div class="roster-left">
+            <span class="roster-num">${i + 1}</span>
+            <span>${name}</span>
+          </div>
+          <button type="button" class="remove-btn" onclick="removePlayer(${i})">×</button>
+        </div>
+      `).join("");
+    }
+
+    function showPhase(phase) {
+      ["setupCard", "passCard", "debateCard", "voteCard", "endCard"].forEach((id) => {
+        document.getElementById(id).style.display = id === `${phase}Card` ? "block" : "none";
+      });
+    }
+
+    function getCleanUrl() {
+      const raw = (document.getElementById("sbUrlInput").value || localStorage.getItem(KEYS.url) || DEFAULT_URL).trim();
+      return raw.replace(/\/+$/, "").replace(/\/rest\/v1$/i, "");
+    }
+    function getPublicKey() {
+      return (document.getElementById("sbKeyInput").value || localStorage.getItem(KEYS.pubKey) || "").trim();
+    }
+    function getSession() {
+      try { return JSON.parse(localStorage.getItem(KEYS.session) || "null"); }
+      catch { return null; }
+    }
+    function getAuthBearer() {
+      const s = getSession();
+      return (s && s.access_token) ? s.access_token : getPublicKey();
+    }
+
+    function getWordPoolForCurrentLang() {
+      const fallback = BUILTIN_WORDS_BY_LANG[currentLang] || BUILTIN_WORDS_BY_LANG.fr;
+      try {
+        const synced = JSON.parse(localStorage.getItem(KEYS.words) || "[]");
+        if (Array.isArray(synced) && synced.length > 0) {
+          const langFiltered = synced.filter((w) => {
+            const wLang = (w.language || w.lang || "fr").toLowerCase();
+            return wLang === currentLang;
+          });
+          if (langFiltered.length > 0) return langFiltered;
+        }
+      } catch {}
+      return fallback;
+    }
+
+    function refreshCategories() {
+      const pool = getWordPoolForCurrentLang();
+      const cats = [...new Set(pool.map(w => w.category || "Général"))];
+      const sel = document.getElementById("categoryFilter");
+      const prev = sel.value;
+      sel.innerHTML = `<option value="ALL">${t("allCats")} (${pool.length})</option>` +
+        cats.map(c => `<option value="${c}">${c}</option>`).join("");
+      if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+      document.getElementById("syncCounter").textContent = `${pool.length} (${currentLang.toUpperCase()})`;
+    }
+
+    function normalizeText(str) {
+      return (str || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startNewRound() {
+      stopTimer();
+      if (rosterNames.length < 3) {
+        document.getElementById("roundInfo").textContent = t("minPlayers");
+        return;
+      }
+      const total = rosterNames.length;
+      let ghosts = Math.max(0, Math.min(2, parseInt(document.getElementById("ghostCount").value, 10) || 0));
+      let impostors = Math.max(1, Math.min(4, parseInt(document.getElementById("impostorCount").value, 10) || 1));
+
+      if (ghosts + impostors >= total) {
+        ghosts = Math.max(0, Math.min(ghosts, total - 2));
+        impostors = Math.max(1, Math.min(impostors, total - ghosts - 1));
+      }
+
+      const cat = document.getElementById("categoryFilter").value;
+      const pool = getWordPoolForCurrentLang().filter(w => cat === "ALL" || w.category === cat);
+      const list = pool.length ? pool : (BUILTIN_WORDS_BY_LANG[currentLang] || BUILTIN_WORDS_BY_LANG.fr);
+      const pair = list[Math.floor(Math.random() * list.length)];
+
+      const rolesPool = [];
+      for (let i = 0; i < impostors; i++) rolesPool.push("infiltre");
+      for (let i = 0; i < ghosts; i++) rolesPool.push("fantome");
+      while (rolesPool.length < total) rolesPool.push("initie");
+      const shuffledRoles = shuffle(rolesPool);
+
+      const players = rosterNames.map((name, i) => ({
+        id: i,
+        name,
+        role: shuffledRoles[i],
+        alive: true
+      }));
+
+      roundState = {
+        total,
+        impostors,
+        ghosts,
+        pair,
+        players,
+        index: 0,
+        revealed: false,
+        roundNum: 1,
+        duration: parseInt(document.getElementById("timerDuration").value, 10) || 90
+      };
+
+      document.getElementById("roundInfo").textContent = "";
+      showPhase("pass");
+      renderPlayerTurn();
+    }
+
+    function renderPlayerTurn() {
+      if (!roundState) return;
+      const p = roundState.players[roundState.index];
+      document.getElementById("currentPlayerTitle").textContent = p.name;
+      document.getElementById("playerProgress").textContent = `${roundState.index + 1} / ${roundState.total}`;
+      document.getElementById("wordHiddenNotice").textContent = t("hiddenNotice");
+      document.getElementById("wordHiddenNotice").style.display = roundState.revealed ? "none" : "block";
+      document.getElementById("revealedArea").style.display = roundState.revealed ? "block" : "none";
+
+      if (roundState.revealed) {
+        const badge = document.getElementById("roleBadge");
+        const wordEl = document.getElementById("secretWordDisplay");
+        const hintEl = document.getElementById("roleHintDisplay");
+
+        if (p.role === "infiltre") {
+          badge.textContent = t("roleInfiltre");
+          badge.style.color = "var(--danger)";
+          wordEl.textContent = roundState.pair.infiltre_word;
+          wordEl.style.color = "var(--danger)";
+          hintEl.textContent = t("hintInfiltre");
+        } else if (p.role === "fantome") {
+          badge.textContent = t("roleFantome");
+          badge.style.color = "var(--ghost)";
+          wordEl.textContent = t("noWord");
+          wordEl.style.color = "var(--ghost)";
+          hintEl.textContent = t("hintFantome");
+        } else {
+          badge.textContent = t("roleInitie");
+          badge.style.color = "var(--success)";
+          wordEl.textContent = roundState.pair.initie_word;
+          wordEl.style.color = "var(--accent)";
+          hintEl.textContent = t("hintInitie");
+        }
+      }
+      document.getElementById("nextPlayerBtn").textContent =
+        roundState.index + 1 >= roundState.total ? t("toDebateBtn") : t("nextBtn");
+    }
+
+    function revealCurrentWord() {
+      if (!roundState) return;
+      roundState.revealed = true;
+      renderPlayerTurn();
+    }
+
+    function nextPlayer() {
+      if (!roundState) return;
+      if (roundState.index + 1 < roundState.total) {
+        roundState.index++;
+        roundState.revealed = false;
+        renderPlayerTurn();
+      } else {
+        startDebatePhase();
+      }
+    }
+
+    function startDebatePhase() {
+      if (!roundState) return;
+      const alive = roundState.players.filter(p => p.alive);
+      document.getElementById("aliveSummary").textContent = `${alive.length} ${t("alive")}`;
+      document.getElementById("roundNumberLabel").textContent = `${t("round")} ${roundState.roundNum}`;
+
+      let order = shuffle(alive);
+      if (roundState.roundNum === 1 && order.length > 1 && order[0].role === "fantome") {
+        const idx = order.findIndex(p => p.role !== "fantome");
+        if (idx > 0) [order[0], order[idx]] = [order[idx], order[0]];
+      }
+
+      document.getElementById("speakingOrderList").innerHTML = order
+        .map((p, i) => `<span class="order-pill ${i === 0 ? "first" : ""}">${i + 1}. ${p.name}${i === 0 ? t("firstTag") : ""}</span>`)
+        .join("");
+
+      resetTimer();
+      showPhase("debate");
+    }
+
+    function updateTimerDisplay() {
+      const m = String(Math.floor(timerRemaining / 60)).padStart(2, "0");
+      const s = String(timerRemaining % 60).padStart(2, "0");
+      const el = document.getElementById("timerDisplay");
+      el.textContent = `${m}:${s}`;
+      el.classList.toggle("urgent", timerRemaining <= 15);
+    }
+
+    function toggleTimer() {
+      const btn = document.getElementById("timerToggleBtn");
+      if (timerInterval) {
+        stopTimer();
+        btn.textContent = t("resume");
+        return;
+      }
+      btn.textContent = t("pause");
+      timerInterval = setInterval(() => {
+        if (timerRemaining > 0) {
+          timerRemaining--;
+          updateTimerDisplay();
+        } else {
+          stopTimer();
+          btn.textContent = "00:00";
+        }
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function resetTimer() {
+      stopTimer();
+      timerRemaining = roundState ? roundState.duration : 90;
+      document.getElementById("timerToggleBtn").textContent = t("launch");
+      updateTimerDisplay();
+    }
+
+    function goToVote() {
+      stopTimer();
+      document.getElementById("eliminationFeedback").style.display = "none";
+      document.getElementById("ghostGuessBox").style.display = "none";
+      document.getElementById("continueAfterElimBtn").style.display = "none";
+      renderVoteGrid();
+      showPhase("vote");
+    }
+
+    function renderVoteGrid() {
+      if (!roundState) return;
+      document.getElementById("voteGrid").innerHTML = roundState.players.map(p => {
+        if (!p.alive) {
+          const label = p.role === "infiltre" ? t("roleInfiltre") : p.role === "fantome" ? t("roleFantome") : t("roleInitie");
+          const cls = p.role === "infiltre" ? "badge-infiltre" : p.role === "fantome" ? "badge-fantome" : "badge-initie";
+          return `<div class="player-tile dead"><div>${p.name}</div><span class="badge ${cls}">${label}</span></div>`;
+        }
+        return `<button type="button" class="player-tile" onclick="eliminatePlayer(${p.id})">${p.name}<div class="muted" style="font-size:0.75rem;margin-top:4px;">${t("elimWord")}</div></button>`;
+      }).join("");
+    }
+
+    function eliminatePlayer(id) {
+      if (!roundState) return;
+      const p = roundState.players.find(x => x.id === id);
+      if (!p || !p.alive) return;
+
+      p.alive = false;
+      renderVoteGrid();
+
+      const fb = document.getElementById("eliminationFeedback");
+      const title = document.getElementById("elimTitle");
+      const badge = document.getElementById("elimRoleBadge");
+      const ghostBox = document.getElementById("ghostGuessBox");
+      const contBtn = document.getElementById("continueAfterElimBtn");
+
+      fb.style.display = "block";
+      title.textContent = p.name;
+
+      if (p.role === "fantome") {
+        playGhostUnmaskedSound();
+        badge.innerHTML = `<span class="badge badge-fantome" style="font-size:0.95rem;">${t("roleFantome")}</span>`;
+        ghostBox.style.display = "block";
+        contBtn.style.display = "none";
+        document.getElementById("ghostGuessInput").value = "";
+        return;
+      }
+
+      if (p.role === "infiltre") {
+        badge.innerHTML = `<span class="badge badge-infiltre" style="font-size:0.95rem;">${t("roleInfiltre")}</span>`;
+      } else {
+        badge.innerHTML = `<span class="badge badge-initie" style="font-size:0.95rem;">${t("roleInitie")}</span>`;
+      }
+      ghostBox.style.display = "none";
+
+      const result = checkVictory();
+      if (result) {
+        setTimeout(() => showEndScreen(result.winner, result.reason), 900);
+      } else {
+        contBtn.style.display = "block";
+      }
+    }
+
+    function submitGhostGuess() {
+      if (!roundState) return;
+      const rawGuess = document.getElementById("ghostGuessInput").value.trim();
+      const guess = normalizeText(rawGuess);
+      const target = normalizeText(roundState.pair.initie_word);
+
+      if (guess && guess === target) {
+        showEndScreen(t("winGhost"), `${t("winGhostR")} « ${roundState.pair.initie_word} »`);
+        return;
+      }
+
+      document.getElementById("ghostGuessBox").style.display = "none";
+      document.getElementById("elimRoleBadge").innerHTML +=
+        `<div class="muted" style="margin-top:8px;">✕ « ${rawGuess || "—"} »</div>`;
+
+      const result = checkVictory();
+      if (result) {
+        setTimeout(() => showEndScreen(result.winner, result.reason), 900);
+      } else {
+        document.getElementById("continueAfterElimBtn").style.display = "block";
+      }
+    }
+
+    function checkVictory() {
+      const alive = roundState.players.filter(p => p.alive);
+      const aliveImpostors = alive.filter(p => p.role === "infiltre").length;
+      const aliveGhosts = alive.filter(p => p.role === "fantome").length;
+      const aliveInities = alive.filter(p => p.role === "initie").length;
+
+      // Il faut démasquer TOUS les Infiltrés ET TOUS les Fantômes
+      if (aliveImpostors === 0 && aliveGhosts === 0) {
+        return { winner: t("winInitie"), reason: t("winInitieR") };
+      }
+      if (aliveImpostors >= aliveInities && aliveImpostors > 0) {
+        return { winner: t("winInfiltre"), reason: t("winInfiltreR") };
+      }
+      return null;
+    }
+
+    function continueRound() {
+      if (!roundState) return;
+      roundState.roundNum++;
+      startDebatePhase();
+    }
+
+    function showEndScreen(title, reason) {
+      stopTimer();
+      document.getElementById("winnerBanner").textContent = title;
+      document.getElementById("winnerSubtitle").textContent = reason;
+      document.getElementById("revealInitieWord").textContent = roundState.pair.initie_word;
+      document.getElementById("revealInfiltreWord").textContent = roundState.pair.infiltre_word;
+
+      document.getElementById("finalRolesList").innerHTML = roundState.players.map(p => {
+        const cls = p.role === "infiltre" ? "badge-infiltre" : p.role === "fantome" ? "badge-fantome" : "badge-initie";
+        const label = p.role === "infiltre" ? t("roleInfiltre") : p.role === "fantome" ? t("roleFantome") : t("roleInitie");
+        return `<div class="summary-row"><span>${p.name}</span><span class="badge ${cls}">${label}</span></div>`;
+      }).join("");
+
+      showPhase("end");
+    }
+
+    function backToSetup() {
+      stopTimer();
+      showPhase("setup");
+    }
+
+    function saveSupabaseConfig() {
+      const url = getCleanUrl();
+      const key = getPublicKey();
+      const alertEl = document.getElementById("secretAlert");
+      const msgEl = document.getElementById("configMsg");
+
+      if (key.startsWith("sb_secret_")) {
+        alertEl.style.display = "block";
+        msgEl.className = "status-line err";
+        msgEl.textContent = "Configuration refusée : clé secrète interdite.";
+        return;
+      }
+      alertEl.style.display = "none";
+      localStorage.setItem(KEYS.url, url);
+      localStorage.setItem(KEYS.pubKey, key);
+      document.getElementById("sbUrlInput").value = url;
+      msgEl.className = "status-line ok";
+      msgEl.textContent = "Configuration enregistrée.";
+    }
+
+    function renderSessionStatus() {
+      const s = getSession();
+      const el = document.getElementById("sessionBanner");
+      el.innerHTML = (s && s.user)
+        ? `<span class="ok">● Connecté :</span> <strong>${s.user.email}</strong>`
+        : "Session : Aucune (mode anon)";
+    }
+
+    async function loginEmail() {
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPassword").value;
+      const key = getPublicKey();
+      const msgEl = document.getElementById("authMsg");
+      if (!key) { msgEl.className = "status-line err"; msgEl.textContent = "Clé publique manquante."; return; }
+      msgEl.className = "status-line";
+      msgEl.textContent = "Connexion...";
+      try {
+        const res = await fetch(`${getCleanUrl()}/auth/v1/token?grant_type=password`, {
+          method: "POST",
+          headers: { apikey: key, "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          msgEl.className = "status-line err";
+          msgEl.textContent = `Erreur (${res.status}) : ${data.msg || data.error_description || "Échec"}`;
+          return;
+        }
+        localStorage.setItem(KEYS.session, JSON.stringify(data));
+        renderSessionStatus();
+        msgEl.className = "status-line ok";
+        msgEl.textContent = "Connexion réussie.";
+      } catch (e) {
+        msgEl.className = "status-line err";
+        msgEl.textContent = "Erreur réseau : " + e.message;
+      }
+    }
+
+    function logoutEmail() {
+      localStorage.removeItem(KEYS.session);
+      renderSessionStatus();
+      document.getElementById("authMsg").textContent = "Déconnecté.";
+    }
+
+    async function syncWordsFromSupabase() {
+      const key = getPublicKey();
+      const msgEl = document.getElementById("syncMsg");
+      if (!key) {
+        msgEl.className = "status-line err";
+        msgEl.textContent = "Enregistrez d'abord votre clé publique Supabase.";
+        return;
+      }
+      msgEl.className = "status-line";
+      msgEl.textContent = "Synchronisation en cours...";
+      try {
+        const res = await fetch(`${getCleanUrl()}/rest/v1/word_pairs?select=*&status=eq.approved`, {
+          headers: { apikey: key, Authorization: `Bearer ${getAuthBearer()}` }
+        });
+        const txt = await res.text();
+        if (!res.ok) {
+          msgEl.className = "status-line err";
+          msgEl.textContent = `Erreur lecture word_pairs (HTTP ${res.status}) : ${txt}`;
+          return;
+        }
+        const rows = JSON.parse(txt);
+        if (document.getElementById("optOffline").checked) {
+          localStorage.setItem(KEYS.words, JSON.stringify(rows));
+        }
+        refreshCategories();
+        msgEl.className = "status-line ok";
+        msgEl.textContent = `Synchronisé (${rows.length} paire(s) approuvée(s)).`;
+      } catch (e) {
+        msgEl.className = "status-line err";
+        msgEl.textContent = "Erreur réseau : " + e.message;
+      }
+    }
+
+    function makeNormalizedKey(a, b) {
+      const f = (x) => x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+      return [f(a), f(b)].sort().join("--");
+    }
+
+    async function proposeWordPair() {
+      const initie = document.getElementById("propInitie").value.trim();
+      const infiltre = document.getElementById("propInfiltre").value.trim();
+      const category = document.getElementById("propCategory").value;
+      const language = document.getElementById("propLang").value;
+      const key = getPublicKey();
+      const msgEl = document.getElementById("propMsg");
+
+      if (!initie || !infiltre) {
+        msgEl.className = "status-line err";
+        msgEl.textContent = "Remplissez les deux mots.";
+        return;
+      }
+      if (!key) {
+        msgEl.className = "status-line err";
+        msgEl.textContent = "Clé publique manquante.";
+        return;
+      }
+
+      const normKey = makeNormalizedKey(initie, infiltre);
+      const headers = {
+        apikey: key,
+        Authorization: `Bearer ${getAuthBearer()}`,
+        "Content-Type": "application/json",
+        Prefer: "return=representation"
+      };
+
+      try {
+        const sess = getSession();
+        const attachEmail = document.getElementById("optEmailAttach").checked;
+        const payload = {
+          initie_word: initie,
+          infiltre_word: infiltre,
+          category,
+          language,
+          normalized_key: normKey,
+          status: "pending",
+          submitted_by_email: attachEmail && sess?.user?.email ? sess.user.email : null
+        };
+
+        const res = await fetch(`${getCleanUrl()}/rest/v1/word_pairs`, {
+          method: "POST",
+          headers,
+          body: JSON.stringify(payload)
+        });
+        const txt = await res.text();
+        if (!res.ok) {
+          msgEl.className = "status-line err";
+          msgEl.textContent = `Erreur envoi (HTTP ${res.status}) : ${txt}`;
+          return;
+        }
+        document.getElementById("propInitie").value = "";
+        document.getElementById("propInfiltre").value = "";
+        msgEl.className = "status-line ok";
+        msgEl.textContent = "Proposition envoyée !";
+      } catch (e) {
+        msgEl.className = "status-line err";
+        msgEl.textContent = "Erreur réseau : " + e.message;
+      }
+    }
+
+    async function runDiagnostic() {
+      const out = document.getElementById("diagOutput");
+      const url = getCleanUrl();
+      const key = getPublicKey();
+      const sess = getSession();
+      const lines = [
+        `URL: ${url}`,
+        `Session: ${sess?.user?.email ? sess.user.email : "Aucune (mode anon)"}`,
+        ""
+      ];
+      if (!key) {
+        lines.push("⚠️ Clé publique manquante dans Compte & Synchro.");
+        out.textContent = lines.join("\n");
+        return;
+      }
+      const headers = { apikey: key, Authorization: `Bearer ${getAuthBearer()}` };
+      for (const ep of ["/rest/v1/word_pairs?select=*&limit=2", "/rest/v1/game_settings?select=*&limit=1"]) {
+        try {
+          const r = await fetch(`${url}${ep}`, { headers });
+          lines.push(`GET ${ep} -> HTTP ${r.status}`);
+          lines.push(await r.text());
+          lines.push("");
+        } catch (err) {
+          lines.push(`GET ${ep} -> ERREUR: ${err.message}`);
+          lines.push("");
+        }
+      }
+      out.textContent = lines.join("\n").trim();
+    }
+
+    function copyDiagnostic() {
+      navigator.clipboard?.writeText(document.getElementById("diagOutput").textContent).catch(() => {});
+    }
+
+    function savePrivacyOpts() {
+      localStorage.setItem(KEYS.opts, JSON.stringify({
+        offline: document.getElementById("optOffline").checked,
+        emailAttach: document.getElementById("optEmailAttach").checked
+      }));
+    }
+
+    function resetLocalData() {
+      if (confirm("Réinitialiser toutes les données locales et le cache ?")) {
+        Object.values(KEYS).forEach(k => localStorage.removeItem(k));
+        location.reload();
+      }
+    }
+
+    // Init
+    setTheme(localStorage.getItem(KEYS.theme) || "dark");
+    document.getElementById("soundBtn").textContent = soundEnabled ? "🔊" : "🔇";
+    document.getElementById("langSelect").value = currentLang;
+    document.getElementById("sbUrlInput").value = localStorage.getItem(KEYS.url) || DEFAULT_URL;
+    document.getElementById("sbKeyInput").value = localStorage.getItem(KEYS.pubKey) || "";
+    try {
+      const opts = JSON.parse(localStorage.getItem(KEYS.opts) || "{}");
+      if (typeof opts.offline === "boolean") document.getElementById("optOffline").checked = opts.offline;
+      if (typeof opts.emailAttach === "boolean") document.getElementById("optEmailAttach").checked = opts.emailAttach;
+    } catch {}
+    loadRoster();
+    renderSessionStatus();
+    applyTranslations();
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+  </script>
+</body>
+</html>
