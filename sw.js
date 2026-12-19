@@ -1,4 +1,4 @@
-const CACHE_NAME = "faux-role-v4";
+const CACHE_NAME = "faux-role-v5";
 const ASSETS = ["./", "./index.html", "./app.html", "./admin.html", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", (event) => {
